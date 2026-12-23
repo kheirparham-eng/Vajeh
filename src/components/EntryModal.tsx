@@ -1,0 +1,372 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
+import {
+  PARTS_OF_SPEECH,
+  type PartOfSpeech,
+  type VocabEntry,
+  type VocabFormInput,
+} from '../types/vocab';
+
+interface EntryModalProps {
+  isOpen: boolean;
+  editingEntry: VocabEntry | null;
+  existingTags: string[];
+  onClose: () => void;
+  onSave: (input: VocabFormInput, editingId?: string) => void;
+}
+
+export const EntryModal: React.FC<EntryModalProps> = ({
+  isOpen,
+  editingEntry,
+  existingTags,
+  onClose,
+  onSave,
+}) => {
+  const [english, setEnglish] = useState('');
+  const [persian, setPersian] = useState('');
+  const [ipa, setIpa] = useState('');
+  const [partOfSpeech, setPartOfSpeech] = useState<PartOfSpeech>('noun');
+  const [example, setExample] = useState('');
+  const [tags, setTags] = useState<string[]>([]);
+  const [tagDraft, setTagDraft] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const englishInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (editingEntry) {
+      setEnglish(editingEntry.english);
+      setPersian(editingEntry.persian);
+      setIpa(editingEntry.ipa ?? '');
+      setPartOfSpeech(editingEntry.partOfSpeech);
+      setExample(editingEntry.example ?? '');
+      setTags(editingEntry.tags);
+    } else {
+      setEnglish('');
+      setPersian('');
+      setIpa('');
+      setPartOfSpeech('noun');
+      setExample('');
+      setTags([]);
+    }
+    setTagDraft('');
+    setError(null);
+
+    const timer = window.setTimeout(() => {
+      englishInputRef.current?.focus();
+    }, 40);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, editingEntry]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const commitTagDraft = (raw: string) => {
+    const pieces = raw
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+    if (pieces.length === 0) return;
+    setTags((prev) => {
+      const next = [...prev];
+      for (const piece of pieces) {
+        if (!next.includes(piece)) {
+          next.push(piece);
+        }
+      }
+      return next;
+    });
+    setTagDraft('');
+  };
+
+  const toggleSuggestedTag = (tag: string) => {
+    setTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+    );
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanEnglish = english.trim();
+    const cleanPersian = persian.trim();
+
+    if (!cleanEnglish) {
+      setError('Please enter an English word or phrase.');
+      return;
+    }
+    if (!cleanPersian) {
+      setError('Please enter the Persian meaning.');
+      return;
+    }
+
+    const finalTags = [...tags];
+    if (tagDraft.trim()) {
+      for (const piece of tagDraft.split(',')) {
+        const t = piece.trim().toLowerCase();
+        if (t && !finalTags.includes(t)) {
+          finalTags.push(t);
+        }
+      }
+    }
+
+    onSave(
+      {
+        english: cleanEnglish,
+        persian: cleanPersian,
+        ipa: ipa.trim(),
+        partOfSpeech,
+        example: example.trim(),
+        tags: finalTags,
+      },
+      editingEntry?.id
+    );
+    onClose();
+  };
+
+  const suggestedTags = existingTags.filter((t) => !tags.includes(t)).slice(0, 8);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 px-4 py-6 backdrop-blur-md"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="entry-modal-title"
+        onClick={(e) => e.stopPropagation()}
+        className="glass-card-elevated max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl p-6 sm:p-8"
+      >
+        <div className="flex items-center justify-between gap-4 border-b border-white/[0.07] pb-4">
+          <h2
+            id="entry-modal-title"
+            className="font-display text-xl font-medium text-[#EEF1ED]"
+          >
+            {editingEntry ? 'Edit Vocabulary Entry' : 'Add New Word'}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close dialog"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#8E9690] hover:bg-white/[0.06] hover:text-[#E9ECE8] transition-colors"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-5 space-y-5">
+          {error && (
+            <div
+              role="alert"
+              className="rounded-xl border border-[#C99B92]/35 bg-[#C99B92]/12 px-4 py-2.5 text-xs text-[#E8C5BE]"
+            >
+              {error}
+            </div>
+          )}
+
+          {/* English Word */}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="field-english"
+              className="block text-xs font-medium text-[#A4ABA5]"
+            >
+              English word or phrase
+            </label>
+            <input
+              ref={englishInputRef}
+              id="field-english"
+              type="text"
+              dir="ltr"
+              value={english}
+              onChange={(e) => {
+                setEnglish(e.target.value);
+                if (error) setError(null);
+              }}
+              placeholder="e.g. ephemeral, cut corners"
+              className="glass-input w-full rounded-xl px-4 py-2.5 text-base text-[#EEF1ED] placeholder:text-[#666E68]"
+            />
+          </div>
+
+          {/* Persian Meaning (RTL) */}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="field-persian"
+              className="block text-xs font-medium text-[#A4ABA5]"
+            >
+              Persian meaning
+            </label>
+            <input
+              id="field-persian"
+              type="text"
+              dir="rtl"
+              lang="fa"
+              value={persian}
+              onChange={(e) => {
+                setPersian(e.target.value);
+                if (error) setError(null);
+              }}
+              placeholder="مثلاً: گذرا، ناپایدار، زودگذر"
+              className="glass-input persian-text w-full rounded-xl px-4 py-2.5 text-right text-base text-[#F0EDE5] placeholder:text-[#666E68]"
+            />
+          </div>
+
+          {/* Part of Speech + IPA */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="field-pos"
+                className="block text-xs font-medium text-[#A4ABA5]"
+              >
+                Part of speech
+              </label>
+              <select
+                id="field-pos"
+                value={partOfSpeech}
+                onChange={(e) => setPartOfSpeech(e.target.value as PartOfSpeech)}
+                className="glass-input w-full rounded-xl bg-[#181B19] px-3.5 py-2.5 text-sm text-[#E9ECE8]"
+              >
+                {PARTS_OF_SPEECH.map((pos) => (
+                  <option key={pos.value} value={pos.value}>
+                    {pos.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="field-ipa"
+                className="block text-xs font-medium text-[#A4ABA5]"
+              >
+                Pronunciation / IPA{' '}
+                <span className="text-[#666E68]">(optional)</span>
+              </label>
+              <input
+                id="field-ipa"
+                type="text"
+                dir="ltr"
+                value={ipa}
+                onChange={(e) => setIpa(e.target.value)}
+                placeholder="/ɪˈfem.ər.əl/"
+                className="glass-input w-full rounded-xl px-4 py-2.5 font-mono text-sm text-[#DCE7DE] placeholder:text-[#666E68]"
+              />
+            </div>
+          </div>
+
+          {/* Example Sentence */}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="field-example"
+              className="block text-xs font-medium text-[#A4ABA5]"
+            >
+              Example sentence{' '}
+              <span className="text-[#666E68]">(optional)</span>
+            </label>
+            <textarea
+              id="field-example"
+              rows={2}
+              dir="ltr"
+              value={example}
+              onChange={(e) => setExample(e.target.value)}
+              placeholder="Write a short sentence showing how the word is naturally used."
+              className="glass-input w-full resize-none rounded-xl px-4 py-2.5 text-sm leading-relaxed text-[#E9ECE8] placeholder:text-[#666E68]"
+            />
+          </div>
+
+          {/* Tags / Categories */}
+          <div className="space-y-2">
+            <label
+              htmlFor="field-tags"
+              className="block text-xs font-medium text-[#A4ABA5]"
+            >
+              Tags{' '}
+              <span className="text-[#666E68]">(press Enter or comma to add)</span>
+            </label>
+
+            <input
+              id="field-tags"
+              type="text"
+              dir="ltr"
+              value={tagDraft}
+              onChange={(e) => setTagDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ',') {
+                  e.preventDefault();
+                  commitTagDraft(tagDraft);
+                } else if (e.key === 'Backspace' && !tagDraft && tags.length > 0) {
+                  setTags((prev) => prev.slice(0, -1));
+                }
+              }}
+              onBlur={() => {
+                if (tagDraft.trim()) commitTagDraft(tagDraft);
+              }}
+              placeholder="e.g. academic, daily, literature"
+              className="glass-input w-full rounded-xl px-4 py-2.5 text-sm text-[#E9ECE8] placeholder:text-[#666E68]"
+            />
+
+            {tags.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {tags.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => setTags((prev) => prev.filter((t) => t !== tag))}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#94AE9A]/30 bg-[#94AE9A]/12 px-2.5 py-1 text-xs text-[#DCE7DE] hover:bg-[#94AE9A]/20 transition-colors"
+                  >
+                    <span>{tag}</span>
+                    <X className="h-3 w-3 text-[#94AE9A]" />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {suggestedTags.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
+                <span className="text-[#666E68] mr-1">Suggestions:</span>
+                {suggestedTags.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => toggleSuggestedTag(tag)}
+                    className="rounded-lg px-2 py-0.5 text-[#8E9690] hover:bg-white/[0.06] hover:text-[#E9ECE8] transition-colors"
+                  >
+                    + {tag}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Actions */}
+          <div className="flex items-center justify-end gap-3 border-t border-white/[0.07] pt-5">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#A4ABA5] hover:bg-white/[0.05] hover:text-[#E9ECE8] transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="rounded-xl border border-[#94AE9A]/40 bg-[#94AE9A]/22 px-5 py-2.5 text-sm font-medium text-[#EEF1ED] hover:bg-[#94AE9A]/32 transition-colors"
+            >
+              {editingEntry ? 'Save Changes' : 'Add Word'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
