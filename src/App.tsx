@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Download, Plus, Upload } from 'lucide-react';
+import { Download, Moon, Plus, Sun, Upload } from 'lucide-react';
 import { BackupView } from './components/BackupView';
 import { DailyProgressBar } from './components/DailyProgressBar';
 import { EntryModal } from './components/EntryModal';
@@ -30,6 +30,21 @@ import type {
 } from './types/vocab';
 
 type ActiveTab = 'study' | 'vocabulary' | 'backup';
+type ThemeMode = 'dark' | 'light';
+
+const THEME_STORAGE_KEY = 'vajeh_theme_v1';
+
+function loadInitialTheme(): ThemeMode {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'light' || saved === 'dark') {
+      return saved;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return 'dark';
+}
 
 interface ToastMessage {
   id: number;
@@ -38,6 +53,7 @@ interface ToastMessage {
 }
 
 export default function App() {
+  const [theme, setTheme] = useState<ThemeMode>(() => loadInitialTheme());
   const [entries, setEntries] = useState<VocabEntry[]>(() => loadEntries());
   const [dailyStats, setDailyStats] = useState<DailyStats>(() => loadDailyStats());
   const [activeTab, setActiveTab] = useState<ActiveTab>('study');
@@ -47,6 +63,21 @@ export default function App() {
 
   const quickImportRef = useRef<HTMLInputElement>(null);
   const toastTimerRef = useRef<number | null>(null);
+
+  // Sync dark/light theme class on <html> and persist to localStorage
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
 
   // Automatic offline persistence
   useEffect(() => {
@@ -99,6 +130,10 @@ export default function App() {
       allTags: Array.from(tagSet).sort((a, b) => a.localeCompare(b)),
     };
   }, [entries, todayStr]);
+
+  const handleToggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
 
   const handleOpenAddModal = () => {
     setEditingEntry(null);
@@ -284,15 +319,15 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col text-[#E9ECE8]">
-      {/* Strict 3-Zone Top Bar */}
+    <div className="min-h-screen flex flex-col text-[var(--ink-primary)]">
+      {/* Top Bar */}
       <header className="glass-topbar sticky top-0 z-30">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-8 px-5 py-3.5 sm:px-8">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 sm:gap-8 px-5 py-3.5 sm:px-8">
           {/* Zone 1: Single-element brand wordmark */}
           <button
             type="button"
             onClick={() => setActiveTab('study')}
-            className="font-display text-xl font-medium tracking-tight text-[#EEF1ED] whitespace-nowrap shrink-0 hover:text-[#DCE7DE] transition-colors"
+            className="font-display text-xl font-medium tracking-tight text-[var(--ink-display)] whitespace-nowrap shrink-0 hover:text-[var(--sage)] transition-colors"
           >
             Vajeh
           </button>
@@ -300,7 +335,7 @@ export default function App() {
           {/* Zone 2: Clean single-line text navigation links */}
           <nav
             aria-label="Primary navigation"
-            className="flex items-center gap-6 sm:gap-8 text-sm font-medium"
+            className="flex items-center gap-5 sm:gap-8 text-sm font-medium"
           >
             {navItems.map((item) => {
               const active = activeTab === item.id;
@@ -312,15 +347,15 @@ export default function App() {
                   aria-current={active ? 'page' : undefined}
                   className={`relative py-1 whitespace-nowrap shrink-0 transition-colors ${
                     active
-                      ? 'text-[#EEF1ED]'
-                      : 'text-[#8E9690] hover:text-[#D8DDD8]'
+                      ? 'text-[var(--ink-display)]'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
                   {item.label}
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 -bottom-1 h-0.5 rounded-full bg-[#94AE9A]"
+                      className="absolute inset-x-0 -bottom-1 h-0.5 rounded-full bg-[var(--sage-fill)]"
                     />
                   )}
                 </button>
@@ -328,14 +363,32 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: 1 primary action */}
-          <div className="shrink-0">
+          {/* Zone 3: Theme Switcher + Primary Add Word Action */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleToggleTheme}
+              aria-label={
+                theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'
+              }
+              title={
+                theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'
+              }
+              className="btn-tactile flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--divider)] bg-[var(--subtle-bg)] text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-display)]"
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-4 w-4 text-[var(--sand)]" />
+              ) : (
+                <Moon className="h-4 w-4 text-[var(--sage)]" />
+              )}
+            </button>
+
             <button
               type="button"
               onClick={handleOpenAddModal}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#94AE9A]/35 bg-[#94AE9A]/18 px-3.5 py-2 text-xs font-medium text-[#EEF1ED] hover:bg-[#94AE9A]/28 transition-colors whitespace-nowrap shrink-0"
+              className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border border-[var(--sage-border)] bg-[var(--sage-soft)] px-3.5 py-2 text-xs font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)] whitespace-nowrap shrink-0"
             >
-              <Plus className="h-3.5 w-3.5 text-[#B8D0BD]" />
+              <Plus className="h-3.5 w-3.5 text-[var(--sage)]" />
               <span>Add Word</span>
             </button>
           </div>
@@ -389,8 +442,8 @@ export default function App() {
       </main>
 
       {/* Quiet Footer with Quick Offline JSON Actions */}
-      <footer className="border-t border-white/[0.05] mt-auto">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8 text-xs text-[#737B75]">
+      <footer className="border-t border-[var(--divider)] mt-auto">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8 text-xs text-[var(--ink-muted)]">
           <span>Saved locally in your browser · Works completely offline</span>
 
           <div className="flex items-center gap-4">
@@ -405,17 +458,17 @@ export default function App() {
             <button
               type="button"
               onClick={() => quickImportRef.current?.click()}
-              className="inline-flex items-center gap-1.5 text-[#A4ABA5] hover:text-[#D9C892] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 text-[var(--ink-secondary)] hover:text-[var(--sand)] transition-colors whitespace-nowrap"
             >
               <Upload className="h-3.5 w-3.5" />
               <span>Import JSON</span>
             </button>
-            <span aria-hidden="true" className="text-white/15">·</span>
+            <span aria-hidden="true" className="text-[var(--divider-strong)]">·</span>
             <button
               type="button"
               onClick={handleQuickExport}
               disabled={entries.length === 0}
-              className="inline-flex items-center gap-1.5 text-[#A4ABA5] hover:text-[#94AE9A] disabled:opacity-40 transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 text-[var(--ink-secondary)] hover:text-[var(--sage)] disabled:opacity-40 transition-colors whitespace-nowrap"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Export JSON</span>
@@ -439,17 +492,18 @@ export default function App() {
       {/* Gentle Floating Feedback Toast */}
       {toast && (
         <div
+          key={toast.id}
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-50 max-w-sm"
+          className="animate-toast-in fixed bottom-6 right-6 z-50 max-w-sm"
         >
           <div
-            className={`glass-card-elevated rounded-2xl px-4 py-3 text-xs font-medium ${
+            className={`modal-surface rounded-2xl px-4 py-3 text-xs font-medium ${
               toast.tone === 'sage'
-                ? 'border-[#94AE9A]/35 text-[#DCE7DE]'
+                ? 'border-[var(--sage-border)] text-[var(--sage-ink)]'
                 : toast.tone === 'sand'
-                  ? 'border-[#D9C892]/35 text-[#EFE6C8]'
-                  : 'border-[#C99B92]/35 text-[#E8C5BE]'
+                  ? 'border-[var(--sand-border)] text-[var(--sand-ink)]'
+                  : 'border-[var(--clay-border)] text-[var(--clay-ink)]'
             }`}
           >
             {toast.text}

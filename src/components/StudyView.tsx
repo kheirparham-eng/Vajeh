@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  BookOpen,
   Check,
   Pencil,
   Plus,
   RotateCcw,
   Volume2,
-  BookOpen,
 } from 'lucide-react';
 import {
   computeSm2Outcome,
@@ -32,42 +32,79 @@ const RATINGS: {
   key: ReviewRating;
   shortcut: string;
   label: string;
-  accentClass: string;
-  surfaceClass: string;
+  textColor: string;
+  hoverBg: string;
+  hoverBorder: string;
+  defaultBg?: string;
+  defaultBorder?: string;
 }[] = [
   {
     key: 'again',
     shortcut: '1',
     label: 'Again',
-    accentClass: 'text-[#D6AAA0]',
-    surfaceClass:
-      'hover:bg-[#C99B92]/12 hover:border-[#C99B92]/35 focus-visible:border-[#C99B92]/50',
+    textColor: 'text-[var(--clay)]',
+    hoverBg: 'hover:bg-[var(--clay-soft)]',
+    hoverBorder: 'hover:border-[var(--clay-border)]',
   },
   {
     key: 'hard',
     shortcut: '2',
     label: 'Hard',
-    accentClass: 'text-[#D9C892]',
-    surfaceClass:
-      'hover:bg-[#D9C892]/12 hover:border-[#D9C892]/35 focus-visible:border-[#D9C892]/50',
+    textColor: 'text-[var(--sand)]',
+    hoverBg: 'hover:bg-[var(--sand-soft)]',
+    hoverBorder: 'hover:border-[var(--sand-border)]',
   },
   {
     key: 'good',
     shortcut: '3',
     label: 'Good',
-    accentClass: 'text-[#94AE9A]',
-    surfaceClass:
-      'bg-[#94AE9A]/[0.08] border-[#94AE9A]/25 hover:bg-[#94AE9A]/16 hover:border-[#94AE9A]/45',
+    textColor: 'text-[var(--sage)]',
+    defaultBg: 'bg-[var(--sage-soft)]',
+    defaultBorder: 'border-[var(--sage-border)]',
+    hoverBg: 'hover:bg-[var(--sage-soft-hover)]',
+    hoverBorder: 'hover:border-[var(--sage-fill)]',
   },
   {
     key: 'easy',
     shortcut: '4',
     label: 'Easy',
-    accentClass: 'text-[#B8D0BD]',
-    surfaceClass:
-      'hover:bg-[#94AE9A]/12 hover:border-[#94AE9A]/35 focus-visible:border-[#94AE9A]/50',
+    textColor: 'text-[var(--sage-bright)]',
+    hoverBg: 'hover:bg-[var(--sage-soft)]',
+    hoverBorder: 'hover:border-[var(--sage-border)]',
   },
 ];
+
+// Minimal floating confetti motes for daily completion celebration
+const CELEBRATION_MOTES: {
+  left: string;
+  top: string;
+  size: string;
+  color: string;
+  dx: string;
+  rot: string;
+  dur: string;
+  delay: string;
+  rounded: string;
+}[] = [
+  { left: '14%', top: '68%', size: 'h-2 w-2', color: 'var(--sage-fill)', dx: '-18px', rot: '90deg', dur: '2.6s', delay: '0.05s', rounded: 'rounded-full' },
+  { left: '22%', top: '74%', size: 'h-2.5 w-1.5', color: 'var(--sand-fill)', dx: '12px', rot: '-120deg', dur: '2.9s', delay: '0.18s', rounded: 'rounded-sm' },
+  { left: '31%', top: '64%', size: 'h-2 w-2', color: 'var(--sage-fill)', dx: '-10px', rot: '140deg', dur: '2.5s', delay: '0.1s', rounded: 'rounded-full' },
+  { left: '39%', top: '72%', size: 'h-1.5 w-3', color: 'var(--sand-fill)', dx: '16px', rot: '80deg', dur: '3.0s', delay: '0.26s', rounded: 'rounded-full' },
+  { left: '47%', top: '66%', size: 'h-2 w-2', color: 'var(--sage-fill)', dx: '-14px', rot: '-95deg', dur: '2.4s', delay: '0.02s', rounded: 'rounded-sm' },
+  { left: '54%', top: '70%', size: 'h-2.5 w-1.5', color: 'var(--sand-fill)', dx: '14px', rot: '130deg', dur: '2.8s', delay: '0.14s', rounded: 'rounded-sm' },
+  { left: '63%', top: '65%', size: 'h-2 w-2', color: 'var(--sage-fill)', dx: '20px', rot: '-110deg', dur: '2.7s', delay: '0.22s', rounded: 'rounded-full' },
+  { left: '72%', top: '73%', size: 'h-1.5 w-3', color: 'var(--sand-fill)', dx: '-16px', rot: '105deg', dur: '3.1s', delay: '0.08s', rounded: 'rounded-full' },
+  { left: '80%', top: '66%', size: 'h-2 w-2', color: 'var(--sage-fill)', dx: '12px', rot: '-85deg', dur: '2.6s', delay: '0.2s', rounded: 'rounded-sm' },
+  { left: '86%', top: '72%', size: 'h-2 w-2', color: 'var(--sand-fill)', dx: '-12px', rot: '115deg', dur: '2.85s', delay: '0.3s', rounded: 'rounded-full' },
+  { left: '26%', top: '58%', size: 'h-1.5 w-1.5', color: 'var(--sage-fill)', dx: '22px', rot: '60deg', dur: '2.4s', delay: '0.35s', rounded: 'rounded-full' },
+  { left: '68%', top: '58%', size: 'h-1.5 w-1.5', color: 'var(--sand-fill)', dx: '-20px', rot: '-70deg', dur: '2.5s', delay: '0.28s', rounded: 'rounded-full' },
+];
+
+interface RatingFeedbackState {
+  id: number;
+  rating: ReviewRating;
+  label: string;
+}
 
 export const StudyView: React.FC<StudyViewProps> = ({
   entries,
@@ -82,8 +119,11 @@ export const StudyView: React.FC<StudyViewProps> = ({
   const [practiceMode, setPracticeMode] = useState(false);
   const [queueIds, setQueueIds] = useState<string[]>([]);
   const [isFlipped, setIsFlipped] = useState(false);
-  const [cardTransitioning, setCardTransitioning] = useState(false);
+  const [exitingRating, setExitingRating] = useState<ReviewRating | null>(null);
+  const [cardRenderKey, setCardRenderKey] = useState(0);
   const [sessionReviewed, setSessionReviewed] = useState(0);
+  const [ratingFeedback, setRatingFeedback] = useState<RatingFeedbackState | null>(null);
+  const [celebrationKey, setCelebrationKey] = useState(0);
 
   const entryMap = useMemo(() => {
     const map = new Map<string, VocabEntry>();
@@ -134,17 +174,29 @@ export const StudyView: React.FC<StudyViewProps> = ({
   }, [currentEntry, todayStr]);
 
   const handleFlip = useCallback(() => {
-    if (!currentEntry || cardTransitioning) return;
+    if (!currentEntry || exitingRating) return;
     setIsFlipped((prev) => !prev);
-  }, [currentEntry, cardTransitioning]);
+  }, [currentEntry, exitingRating]);
 
   const handleRate = useCallback(
     (rating: ReviewRating) => {
-      if (!currentEntry || !isFlipped || cardTransitioning) return;
+      if (!currentEntry || !isFlipped || exitingRating) return;
 
       const ratedId = currentEntry.id;
-      setCardTransitioning(true);
-      setIsFlipped(false);
+      const previewText = practiceMode
+        ? rating === 'again'
+          ? 'Repeat soon'
+          : 'Next card'
+        : outcomePreviews?.[rating] ?? '';
+
+      setExitingRating(rating);
+      setRatingFeedback({
+        id: Date.now(),
+        rating,
+        label: previewText,
+      });
+
+      const willComplete = queueIds.length === 1 && rating !== 'again';
 
       window.setTimeout(() => {
         onRateEntry(ratedId, rating, practiceMode);
@@ -157,11 +209,33 @@ export const StudyView: React.FC<StudyViewProps> = ({
           }
           return rest;
         });
-        setCardTransitioning(false);
-      }, 170);
+        setIsFlipped(false);
+        setExitingRating(null);
+        setCardRenderKey((k) => k + 1);
+        if (willComplete) {
+          setCelebrationKey((k) => k + 1);
+        }
+      }, 210);
     },
-    [currentEntry, isFlipped, cardTransitioning, onRateEntry, practiceMode]
+    [
+      currentEntry,
+      isFlipped,
+      exitingRating,
+      onRateEntry,
+      practiceMode,
+      outcomePreviews,
+      queueIds.length,
+    ]
   );
+
+  // Clear floating rating feedback after its animation finishes
+  useEffect(() => {
+    if (!ratingFeedback) return;
+    const timer = window.setTimeout(() => {
+      setRatingFeedback(null);
+    }, 750);
+    return () => window.clearTimeout(timer);
+  }, [ratingFeedback]);
 
   const handleStartPractice = () => {
     const ordered = [...entries]
@@ -170,6 +244,7 @@ export const StudyView: React.FC<StudyViewProps> = ({
     setPracticeMode(true);
     setQueueIds(ordered);
     setIsFlipped(false);
+    setCardRenderKey((k) => k + 1);
     setSessionReviewed(0);
   };
 
@@ -177,6 +252,7 @@ export const StudyView: React.FC<StudyViewProps> = ({
     setPracticeMode(false);
     setIsFlipped(false);
     setQueueIds(dueEntries.map((e) => e.id));
+    setCardRenderKey((k) => k + 1);
   };
 
   // Keyboard shortcuts: Space to flip, 1-4 to grade, P to pronounce
@@ -233,21 +309,21 @@ export const StudyView: React.FC<StudyViewProps> = ({
   // Empty deck state
   if (entries.length === 0) {
     return (
-      <div className="mx-auto max-w-2xl py-10">
-        <div className="glass-card-elevated rounded-3xl px-8 py-14 text-center">
-          <h2 className="font-display text-2xl font-medium tracking-tight text-[#E9ECE8] text-balance">
+      <div className="mx-auto max-w-2xl py-10 animate-view-fade">
+        <div className="solid-elevated-card rounded-3xl px-8 py-14 text-center">
+          <h2 className="font-display text-2xl font-medium tracking-tight text-[var(--ink-display)] text-balance">
             Your lexicon is empty
           </h2>
-          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#A4ABA5]">
+          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[var(--ink-secondary)]">
             Add your first English word with its Persian meaning to begin spaced repetition reviews. Everything stays saved locally in your browser.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={onOpenAddModal}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#94AE9A]/20 border border-[#94AE9A]/40 px-5 py-2.5 text-sm font-medium text-[#E9ECE8] hover:bg-[#94AE9A]/30 transition-colors whitespace-nowrap shrink-0"
+              className="btn-tactile inline-flex items-center gap-2 rounded-xl border border-[var(--sage-border)] bg-[var(--sage-soft)] px-5 py-2.5 text-sm font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)] whitespace-nowrap shrink-0"
             >
-              <Plus className="h-4 w-4 text-[#B8D0BD]" />
+              <Plus className="h-4 w-4 text-[var(--sage)]" />
               Add First Word
             </button>
           </div>
@@ -256,20 +332,55 @@ export const StudyView: React.FC<StudyViewProps> = ({
     );
   }
 
-  // Caught up state
+  // Caught up state with subtle celebration confetti & glowing shimmer
   if (!currentEntry) {
     return (
-      <div className="mx-auto max-w-2xl py-8">
-        <div className="glass-card-elevated rounded-3xl px-8 py-14 text-center">
-          <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#94AE9A]/14 border border-[#94AE9A]/30 text-[#94AE9A]">
-            <Check className="h-5 w-5" />
+      <div className="mx-auto max-w-2xl py-8 animate-view-fade">
+        <div
+          key={celebrationKey}
+          className="solid-elevated-card relative overflow-hidden rounded-3xl px-8 py-14 text-center"
+        >
+          {/* Minimal Floating Confetti Motes */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden"
+          >
+            {CELEBRATION_MOTES.map((mote, index) => (
+              <span
+                key={index}
+                className={`animate-celebration-mote absolute block ${mote.size} ${mote.rounded}`}
+                style={
+                  {
+                    left: mote.left,
+                    top: mote.top,
+                    backgroundColor: mote.color,
+                    '--mote-dx': mote.dx,
+                    '--mote-rot': mote.rot,
+                    '--mote-dur': mote.dur,
+                    '--mote-delay': mote.delay,
+                  } as React.CSSProperties
+                }
+              />
+            ))}
           </div>
 
-          <h2 className="font-display text-2xl sm:text-3xl font-medium tracking-tight text-[#E9ECE8] text-balance">
+          {/* Glowing Check Badge */}
+          <div className="relative mx-auto mb-6 flex h-14 w-14 items-center justify-center">
+            <span
+              aria-hidden="true"
+              className="animate-completion-halo absolute inset-0 rounded-2xl blur-xl"
+              style={{ backgroundColor: 'var(--sage-soft-hover)' }}
+            />
+            <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--sage-border)] bg-[var(--sage-soft)] text-[var(--sage)]">
+              <Check className="h-5 w-5" />
+            </div>
+          </div>
+
+          <h2 className="relative font-display text-2xl sm:text-3xl font-medium tracking-tight text-[var(--ink-display)] text-balance">
             {practiceMode ? 'Practice session complete' : 'All caught up for today'}
           </h2>
 
-          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#A4ABA5]">
+          <p className="relative mx-auto mt-3 max-w-md text-sm leading-relaxed text-[var(--ink-secondary)]">
             {practiceMode
               ? `You walked through ${sessionReviewed} words in practice mode. Your SM-2 schedule remains untouched.`
               : reviewedTodayCount > 0
@@ -277,31 +388,31 @@ export const StudyView: React.FC<StudyViewProps> = ({
                 : 'No words are scheduled for review today. You can practice your full deck anytime or add new vocabulary.'}
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="relative mt-8 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={handleStartPractice}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#94AE9A]/18 border border-[#94AE9A]/35 px-5 py-2.5 text-sm font-medium text-[#E9ECE8] hover:bg-[#94AE9A]/28 transition-colors whitespace-nowrap shrink-0"
+              className="btn-tactile inline-flex items-center gap-2 rounded-xl border border-[var(--sage-border)] bg-[var(--sage-soft)] px-5 py-2.5 text-sm font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)] whitespace-nowrap shrink-0"
             >
-              <RotateCcw className="h-4 w-4 text-[#B8D0BD]" />
+              <RotateCcw className="h-4 w-4 text-[var(--sage)]" />
               Practice All ({entries.length})
             </button>
 
             <button
               type="button"
               onClick={onNavigateLibrary}
-              className="inline-flex items-center gap-2 rounded-xl bg-white/[0.04] border border-white/10 px-5 py-2.5 text-sm font-medium text-[#D6DBD6] hover:bg-white/[0.08] transition-colors whitespace-nowrap shrink-0"
+              className="btn-tactile inline-flex items-center gap-2 rounded-xl border border-[var(--divider-strong)] bg-[var(--subtle-bg)] px-5 py-2.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--subtle-bg-hover)] whitespace-nowrap shrink-0"
             >
-              <BookOpen className="h-4 w-4 text-[#A4ABA5]" />
+              <BookOpen className="h-4 w-4 text-[var(--ink-secondary)]" />
               Browse Vocabulary
             </button>
 
             <button
               type="button"
               onClick={onOpenAddModal}
-              className="inline-flex items-center gap-2 rounded-xl bg-white/[0.04] border border-white/10 px-5 py-2.5 text-sm font-medium text-[#D6DBD6] hover:bg-white/[0.08] transition-colors whitespace-nowrap shrink-0"
+              className="btn-tactile inline-flex items-center gap-2 rounded-xl border border-[var(--divider-strong)] bg-[var(--subtle-bg)] px-5 py-2.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--subtle-bg-hover)] whitespace-nowrap shrink-0"
             >
-              <Plus className="h-4 w-4 text-[#D9C892]" />
+              <Plus className="h-4 w-4 text-[var(--sand)]" />
               Add Word
             </button>
           </div>
@@ -314,25 +425,27 @@ export const StudyView: React.FC<StudyViewProps> = ({
   const masteryLabel =
     mastery === 'new' ? 'New' : mastery === 'mastered' ? 'Mastered' : 'Learning';
 
+  const pulseClass = exitingRating ? `card-pulse-${exitingRating}` : '';
+
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl animate-view-fade">
       {/* Subtle Session Context Row */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-4 px-1 text-xs text-[#A4ABA5]">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-4 px-1 text-xs text-[var(--ink-secondary)]">
         <div className="flex items-center gap-2">
-          <span className={practiceMode ? 'text-[#D9C892]' : 'text-[#94AE9A]'}>
+          <span className={practiceMode ? 'text-[var(--sand)] font-medium' : 'text-[var(--sage)] font-medium'}>
             {practiceMode ? 'Practice mode' : 'Due queue'}
           </span>
-          <span aria-hidden="true" className="text-white/20">·</span>
-          <span className="font-mono tabular-nums text-[#E9ECE8]">
+          <span aria-hidden="true" className="text-[var(--divider-strong)]">·</span>
+          <span className="font-mono tabular-nums text-[var(--ink-primary)]">
             {queueIds.length} remaining
           </span>
           {practiceMode && (
             <>
-              <span aria-hidden="true" className="text-white/20">·</span>
+              <span aria-hidden="true" className="text-[var(--divider-strong)]">·</span>
               <button
                 type="button"
                 onClick={handleExitPractice}
-                className="text-[#A4ABA5] underline decoration-white/20 underline-offset-4 hover:text-[#E9ECE8] transition-colors"
+                className="text-[var(--ink-secondary)] underline decoration-[var(--divider-strong)] underline-offset-4 hover:text-[var(--ink-primary)] transition-colors"
               >
                 Exit practice
               </button>
@@ -340,7 +453,7 @@ export const StudyView: React.FC<StudyViewProps> = ({
           )}
         </div>
 
-        <div className="hidden sm:flex items-center gap-3 text-[#737B75]">
+        <div className="hidden sm:flex items-center gap-3 text-[var(--ink-muted)]">
           <span>Space to flip</span>
           <span aria-hidden="true">·</span>
           <span>1–4 to rate</span>
@@ -349,214 +462,245 @@ export const StudyView: React.FC<StudyViewProps> = ({
         </div>
       </div>
 
-      {/* 3D Flip Flashcard */}
-      <div className="card-scene">
-        <div
-          className={`card-inner min-h-[390px] sm:min-h-[430px] ${
-            isFlipped ? 'is-flipped' : ''
-          } ${cardTransitioning ? 'opacity-60' : 'opacity-100'}`}
-        >
-          {/* FRONT FACE (English Prompt) */}
+      {/* 3D Flip Flashcard Container with Slide/Fade Transition & Floating Rating Pulse */}
+      <div className="relative">
+        {ratingFeedback && (
           <div
-            onClick={handleFlip}
-            role="button"
-            tabIndex={0}
-            aria-label={`Flashcard front for ${currentEntry.english}. Press Space or click to reveal Persian meaning.`}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                handleFlip();
-              }
-            }}
-            className="card-face card-face-front glass-card-elevated absolute inset-0 flex flex-col justify-between rounded-3xl p-7 sm:p-10 text-left select-none"
+            key={ratingFeedback.id}
+            aria-live="polite"
+            className={`animate-feedback-float pointer-events-none absolute left-1/2 -top-3 z-30 rounded-xl border px-3 py-1 font-mono text-xs font-medium shadow-sm ${
+              ratingFeedback.rating === 'again'
+                ? 'border-[var(--clay-border)] bg-[var(--modal-bg)] text-[var(--clay)]'
+                : ratingFeedback.rating === 'hard'
+                  ? 'border-[var(--sand-border)] bg-[var(--modal-bg)] text-[var(--sand)]'
+                  : 'border-[var(--sage-border)] bg-[var(--modal-bg)] text-[var(--sage)]'
+            }`}
           >
-            {/* Card Header Metadata — Clean unboxed text */}
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#A4ABA5]">
-                <span className="capitalize text-[#D9C892]">{currentEntry.partOfSpeech}</span>
-                <span aria-hidden="true" className="text-white/20">·</span>
-                <span>{masteryLabel}</span>
-                {currentEntry.tags.length > 0 && (
-                  <>
-                    <span aria-hidden="true" className="text-white/20">·</span>
-                    <span className="text-[#737B75]">
-                      {currentEntry.tags.join(' / ')}
-                    </span>
-                  </>
-                )}
-              </div>
-
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    speakEnglishWord(currentEntry.english);
-                  }}
-                  aria-label={`Pronounce ${currentEntry.english}`}
-                  title="Listen (P)"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl text-[#A4ABA5] hover:bg-white/[0.06] hover:text-[#E9ECE8] transition-colors"
-                >
-                  <Volume2 className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onEditEntry(currentEntry);
-                  }}
-                  aria-label={`Edit ${currentEntry.english}`}
-                  title="Edit word"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl text-[#A4ABA5] hover:bg-white/[0.06] hover:text-[#E9ECE8] transition-colors"
-                >
-                  <Pencil className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Front Focal Word */}
-            <div className="my-auto py-8 text-center">
-              <h2
-                dir="ltr"
-                className="font-display text-4xl sm:text-5xl font-medium tracking-tight text-[#EEF1ED] text-balance"
-              >
-                {currentEntry.english}
-              </h2>
-
-              {currentEntry.ipa && (
-                <p
-                  dir="ltr"
-                  className="mt-4 font-mono text-sm sm:text-base text-[#94AE9A]/90 tracking-wide"
-                >
-                  {currentEntry.ipa}
-                </p>
-              )}
-            </div>
-
-            {/* Subtle Front Footer */}
-            <div className="flex items-center justify-center border-t border-white/[0.06] pt-4 text-xs text-[#737B75]">
-              <span>Tap card or press Space to reveal meaning</span>
-            </div>
+            {ratingFeedback.label}
           </div>
+        )}
 
-          {/* BACK FACE (Persian Meaning & Example) */}
+        <div
+          key={`${currentEntry.id}-${cardRenderKey}`}
+          className={`card-scene card-stage ${
+            exitingRating ? 'animate-card-exit' : 'animate-card-enter'
+          }`}
+        >
           <div
-            onClick={handleFlip}
-            role="button"
-            tabIndex={0}
-            aria-label={`Flashcard back showing Persian meaning for ${currentEntry.english}.`}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                handleFlip();
-              }
-            }}
-            className="card-face card-face-back glass-card-elevated absolute inset-0 flex flex-col justify-between rounded-3xl p-7 sm:p-10 text-left"
+            className={`card-inner min-h-[395px] sm:min-h-[435px] ${
+              isFlipped ? 'is-flipped' : ''
+            }`}
           >
-            {/* Compact English reference at top */}
-            <div className="flex items-start justify-between gap-4 border-b border-white/[0.07] pb-4">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span
-                    dir="ltr"
-                    className="font-display text-xl sm:text-2xl font-medium text-[#E9ECE8]"
-                  >
-                    {currentEntry.english}
-                  </span>
-                  {currentEntry.ipa && (
-                    <span dir="ltr" className="font-mono text-xs text-[#94AE9A]/85">
-                      {currentEntry.ipa}
-                    </span>
-                  )}
-                </div>
-                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#737B75]">
-                  <span className="capitalize text-[#D9C892]/90">
+            {/* FRONT FACE (100% Opaque Solid Surface — English Prompt) */}
+            <div
+              onClick={handleFlip}
+              role="button"
+              tabIndex={isFlipped ? -1 : 0}
+              aria-hidden={isFlipped}
+              aria-label={`Flashcard front for ${currentEntry.english}. Press Space or click to reveal Persian meaning.`}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleFlip();
+                }
+              }}
+              className={`card-face card-face-front flex flex-col justify-between rounded-3xl p-7 sm:p-10 text-left select-none ${pulseClass}`}
+            >
+              {/* Card Header Metadata — Clean unboxed text */}
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-secondary)]">
+                  <span className="capitalize font-medium text-[var(--sand)]">
                     {currentEntry.partOfSpeech}
                   </span>
+                  <span aria-hidden="true" className="text-[var(--divider-strong)]">·</span>
+                  <span>{masteryLabel}</span>
                   {currentEntry.tags.length > 0 && (
                     <>
-                      <span aria-hidden="true">·</span>
-                      <span>{currentEntry.tags.join(' / ')}</span>
+                      <span aria-hidden="true" className="text-[var(--divider-strong)]">·</span>
+                      <span className="text-[var(--ink-muted)]">
+                        {currentEntry.tags.join(' / ')}
+                      </span>
                     </>
                   )}
                 </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    tabIndex={isFlipped ? -1 : 0}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      speakEnglishWord(currentEntry.english);
+                    }}
+                    aria-label={`Pronounce ${currentEntry.english}`}
+                    title="Listen (P)"
+                    className="btn-tactile flex h-9 w-9 items-center justify-center rounded-xl text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]"
+                  >
+                    <Volume2 className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    tabIndex={isFlipped ? -1 : 0}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEditEntry(currentEntry);
+                    }}
+                    aria-label={`Edit ${currentEntry.english}`}
+                    title="Edit word"
+                    className="btn-tactile flex h-9 w-9 items-center justify-center rounded-xl text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    speakEnglishWord(currentEntry.english);
-                  }}
-                  aria-label={`Pronounce ${currentEntry.english}`}
-                  title="Listen (P)"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl text-[#A4ABA5] hover:bg-white/[0.06] hover:text-[#E9ECE8] transition-colors"
-                >
-                  <Volume2 className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onEditEntry(currentEntry);
-                  }}
-                  aria-label={`Edit ${currentEntry.english}`}
-                  title="Edit word"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl text-[#A4ABA5] hover:bg-white/[0.06] hover:text-[#E9ECE8] transition-colors"
-                >
-                  <Pencil className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Persian Meaning Centerpiece */}
-            <div className="my-auto py-6">
-              <p
-                dir="rtl"
-                lang="fa"
-                className="persian-text text-right text-2xl sm:text-3xl font-medium text-[#F1EFE8]"
-              >
-                {currentEntry.persian}
-              </p>
-
-              {currentEntry.example && (
-                <p
+              {/* Front Focal Word */}
+              <div className="my-auto py-8 text-center">
+                <h2
                   dir="ltr"
-                  className="mt-6 border-t border-white/[0.06] pt-5 text-sm sm:text-[15px] leading-relaxed text-[#B5BCB6]"
+                  className="font-display text-4xl sm:text-5xl font-medium tracking-tight text-[var(--ink-display)] text-balance"
                 >
-                  “{currentEntry.example}”
-                </p>
-              )}
+                  {currentEntry.english}
+                </h2>
+
+                {currentEntry.ipa && (
+                  <p
+                    dir="ltr"
+                    className="mt-4 font-mono text-sm sm:text-base text-[var(--sage)] tracking-wide"
+                  >
+                    {currentEntry.ipa}
+                  </p>
+                )}
+              </div>
+
+              {/* Subtle Front Footer */}
+              <div className="flex items-center justify-center border-t border-[var(--divider)] pt-4 text-xs text-[var(--ink-muted)]">
+                <span>Tap card or press Space to reveal meaning</span>
+              </div>
             </div>
 
-            {/* Quiet SM-2 State Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-4 text-xs text-[#737B75] tabular-nums">
-              <div className="flex items-center gap-2">
-                <span>
-                  Interval{' '}
-                  <span className="font-mono text-[#A4ABA5]">
-                    {currentEntry.interval > 0
-                      ? formatIntervalShort(currentEntry.interval)
-                      : 'New'}
-                  </span>
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  Ease{' '}
-                  <span className="font-mono text-[#A4ABA5]">
-                    {currentEntry.easeFactor.toFixed(2)}
-                  </span>
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  Streak{' '}
-                  <span className="font-mono text-[#A4ABA5]">
-                    {currentEntry.repetitions}
-                  </span>
-                </span>
+            {/* BACK FACE (100% Opaque Solid Surface — Persian Meaning & Example) */}
+            <div
+              onClick={handleFlip}
+              role="button"
+              tabIndex={isFlipped ? 0 : -1}
+              aria-hidden={!isFlipped}
+              aria-label={`Flashcard back showing Persian meaning for ${currentEntry.english}.`}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleFlip();
+                }
+              }}
+              className={`card-face card-face-back flex flex-col justify-between rounded-3xl p-7 sm:p-10 text-left ${pulseClass}`}
+            >
+              {/* Compact English reference at top */}
+              <div className="flex items-start justify-between gap-4 border-b border-[var(--divider)] pb-4">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span
+                      dir="ltr"
+                      className="font-display text-xl sm:text-2xl font-medium text-[var(--ink-display)]"
+                    >
+                      {currentEntry.english}
+                    </span>
+                    {currentEntry.ipa && (
+                      <span dir="ltr" className="font-mono text-xs text-[var(--sage)]">
+                        {currentEntry.ipa}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--ink-muted)]">
+                    <span className="capitalize font-medium text-[var(--sand)]">
+                      {currentEntry.partOfSpeech}
+                    </span>
+                    {currentEntry.tags.length > 0 && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>{currentEntry.tags.join(' / ')}</span>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    tabIndex={isFlipped ? 0 : -1}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      speakEnglishWord(currentEntry.english);
+                    }}
+                    aria-label={`Pronounce ${currentEntry.english}`}
+                    title="Listen (P)"
+                    className="btn-tactile flex h-9 w-9 items-center justify-center rounded-xl text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]"
+                  >
+                    <Volume2 className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    tabIndex={isFlipped ? 0 : -1}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEditEntry(currentEntry);
+                    }}
+                    aria-label={`Edit ${currentEntry.english}`}
+                    title="Edit word"
+                    className="btn-tactile flex h-9 w-9 items-center justify-center rounded-xl text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
-              <span className="text-[#737B75]">Tap to flip back</span>
+
+              {/* Persian Meaning Centerpiece */}
+              <div className="my-auto py-6">
+                <p
+                  dir="rtl"
+                  lang="fa"
+                  className="persian-text text-right text-2xl sm:text-3xl font-medium text-[var(--ink-persian)]"
+                >
+                  {currentEntry.persian}
+                </p>
+
+                {currentEntry.example && (
+                  <p
+                    dir="ltr"
+                    className="mt-6 border-t border-[var(--divider)] pt-5 text-sm sm:text-[15px] leading-relaxed text-[var(--ink-secondary)]"
+                  >
+                    “{currentEntry.example}”
+                  </p>
+                )}
+              </div>
+
+              {/* Quiet SM-2 State Footer */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--divider)] pt-4 text-xs text-[var(--ink-muted)] tabular-nums">
+                <div className="flex items-center gap-2">
+                  <span>
+                    Interval{' '}
+                    <span className="font-mono text-[var(--ink-secondary)]">
+                      {currentEntry.interval > 0
+                        ? formatIntervalShort(currentEntry.interval)
+                        : 'New'}
+                    </span>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Ease{' '}
+                    <span className="font-mono text-[var(--ink-secondary)]">
+                      {currentEntry.easeFactor.toFixed(2)}
+                    </span>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Streak{' '}
+                    <span className="font-mono text-[var(--ink-secondary)]">
+                      {currentEntry.repetitions}
+                    </span>
+                  </span>
+                </div>
+                <span>Tap to flip back</span>
+              </div>
             </div>
           </div>
         </div>
@@ -568,29 +712,32 @@ export const StudyView: React.FC<StudyViewProps> = ({
           <button
             type="button"
             onClick={handleFlip}
-            className="glass-panel flex w-full items-center justify-center gap-3 rounded-2xl border-[#94AE9A]/30 bg-[#94AE9A]/[0.09] px-6 py-4 text-sm font-medium text-[#EEF1ED] hover:bg-[#94AE9A]/[0.15] hover:border-[#94AE9A]/45 transition-all duration-200"
+            className="btn-tactile glass-panel flex w-full items-center justify-center gap-3 rounded-2xl border-[var(--sage-border)] bg-[var(--sage-soft)] px-6 py-4 text-sm font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)]"
           >
             <span>Show Meaning</span>
-            <span className="font-mono text-xs text-[#A4ABA5]">Space</span>
+            <span className="font-mono text-xs text-[var(--ink-secondary)]">Space</span>
           </button>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 animate-view-fade">
             {RATINGS.map((item) => (
               <button
                 key={item.key}
                 type="button"
+                disabled={exitingRating !== null}
                 onClick={() => handleRate(item.key)}
-                className={`glass-panel flex flex-col items-center justify-center gap-1 rounded-2xl px-4 py-3.5 text-center transition-all duration-150 ${item.surfaceClass}`}
+                className={`btn-tactile glass-panel flex flex-col items-center justify-center gap-1 rounded-2xl px-4 py-3.5 text-center disabled:opacity-60 ${
+                  item.defaultBg ?? ''
+                } ${item.defaultBorder ?? ''} ${item.hoverBg} ${item.hoverBorder}`}
               >
                 <div className="flex items-center gap-1.5">
-                  <span className="font-mono text-[11px] text-[#737B75]">
+                  <span className="font-mono text-[11px] text-[var(--ink-muted)]">
                     {item.shortcut}
                   </span>
-                  <span className={`text-sm font-medium ${item.accentClass}`}>
+                  <span className={`text-sm font-medium ${item.textColor}`}>
                     {item.label}
                   </span>
                 </div>
-                <span className="font-mono text-[11px] text-[#8E9690] tabular-nums">
+                <span className="font-mono text-[11px] text-[var(--ink-secondary)] tabular-nums">
                   {practiceMode
                     ? item.key === 'again'
                       ? 'Repeat'

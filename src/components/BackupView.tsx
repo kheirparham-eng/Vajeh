@@ -70,33 +70,33 @@ export const BackupView: React.FC<BackupViewProps> = ({
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6 animate-view-fade">
       <section className="glass-panel rounded-2xl p-6 sm:p-8">
         <div className="max-w-xl">
-          <h2 className="font-display text-2xl font-medium tracking-tight text-[#EEF1ED]">
+          <h2 className="font-display text-2xl font-medium tracking-tight text-[var(--ink-display)]">
             Offline Storage & JSON Backup
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#A4ABA5]">
+          <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
             All words, Persian meanings, and SM-2 spaced repetition schedules are stored locally in this browser. Export a JSON snapshot anytime to back up or transfer between devices.
           </p>
         </div>
 
         {/* Quiet Local Data Summary */}
-        <div className="mt-6 flex flex-wrap items-baseline gap-x-8 gap-y-2 border-y border-white/[0.06] py-4 text-xs text-[#A4ABA5] tabular-nums">
+        <div className="mt-6 flex flex-wrap items-baseline gap-x-8 gap-y-2 border-y border-[var(--divider)] py-4 text-xs text-[var(--ink-secondary)] tabular-nums">
           <div>
-            <span className="font-mono text-base font-medium text-[#E9ECE8]">
+            <span className="font-mono text-base font-medium text-[var(--ink-display)]">
               {entries.length}
             </span>{' '}
             saved entries
           </div>
           <div>
-            <span className="font-mono text-base font-medium text-[#94AE9A]">
+            <span className="font-mono text-base font-medium text-[var(--sage)]">
               ~{storageKb} KB
             </span>{' '}
             in browser storage
           </div>
           <div>
-            <span className="font-mono text-base font-medium text-[#D9C892]">
+            <span className="font-mono text-base font-medium text-[var(--sand)]">
               100%
             </span>{' '}
             offline client-side
@@ -106,10 +106,10 @@ export const BackupView: React.FC<BackupViewProps> = ({
         {/* Export & Import Actions */}
         <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
           {/* Export Column */}
-          <div className="flex flex-col justify-between space-y-4 border-b border-white/[0.06] pb-6 md:border-b-0 md:border-r md:pb-0 md:pr-6">
+          <div className="flex flex-col justify-between space-y-4 border-b border-[var(--divider)] pb-6 md:border-b-0 md:border-r md:pb-0 md:pr-6">
             <div>
-              <h3 className="text-sm font-medium text-[#E9ECE8]">Export JSON</h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#8E9690]">
+              <h3 className="text-sm font-medium text-[var(--ink-display)]">Export JSON</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
                 Download a complete, portable JSON file containing every entry, tag, example sentence, and review interval.
               </p>
             </div>
@@ -119,9 +119,9 @@ export const BackupView: React.FC<BackupViewProps> = ({
                 type="button"
                 onClick={handleExport}
                 disabled={entries.length === 0}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#94AE9A]/40 bg-[#94AE9A]/18 px-5 py-2.5 text-sm font-medium text-[#EEF1ED] hover:bg-[#94AE9A]/28 disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+                className="btn-tactile inline-flex items-center gap-2 rounded-xl border border-[var(--sage-border)] bg-[var(--sage-soft)] px-5 py-2.5 text-sm font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
               >
-                <Download className="h-4 w-4 text-[#B8D0BD]" />
+                <Download className="h-4 w-4 text-[var(--sage)]" />
                 Export JSON
               </button>
             </div>
@@ -131,8 +131,8 @@ export const BackupView: React.FC<BackupViewProps> = ({
           <div className="flex flex-col justify-between space-y-4">
             <div className="space-y-3">
               <div>
-                <h3 className="text-sm font-medium text-[#E9ECE8]">Import JSON</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#8E9690]">
+                <h3 className="text-sm font-medium text-[var(--ink-display)]">Import JSON</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
                   Restore from a previous backup or bring in a JSON list of English–Persian entries.
                 </p>
               </div>
@@ -140,15 +140,15 @@ export const BackupView: React.FC<BackupViewProps> = ({
               <div
                 role="group"
                 aria-label="Import merge behavior"
-                className="inline-flex items-center gap-0.5 rounded-xl border border-white/[0.06] bg-white/[0.03] p-1"
+                className="inline-flex items-center gap-0.5 rounded-xl border border-[var(--divider)] bg-[var(--subtle-bg)] p-1"
               >
                 <button
                   type="button"
                   onClick={() => setImportMode('merge')}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`btn-tactile rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
                     importMode === 'merge'
-                      ? 'bg-[#D9C892]/18 text-[#EFE6C8]'
-                      : 'text-[#8E9690] hover:text-[#D8DDD8]'
+                      ? 'bg-[var(--sand-soft)] text-[var(--sand-ink)]'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
                   Merge with deck
@@ -156,10 +156,10 @@ export const BackupView: React.FC<BackupViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setImportMode('replace')}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`btn-tactile rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
                     importMode === 'replace'
-                      ? 'bg-[#C99B92]/20 text-[#E8C5BE]'
-                      : 'text-[#8E9690] hover:text-[#D8DDD8]'
+                      ? 'bg-[var(--clay-soft)] text-[var(--clay-ink)]'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
                   Replace all
@@ -179,9 +179,9 @@ export const BackupView: React.FC<BackupViewProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#D9C892]/35 bg-[#D9C892]/14 px-5 py-2.5 text-sm font-medium text-[#F0E8CE] hover:bg-[#D9C892]/22 transition-colors whitespace-nowrap"
+                className="btn-tactile inline-flex items-center gap-2 rounded-xl border border-[var(--sand-border)] bg-[var(--sand-soft)] px-5 py-2.5 text-sm font-medium text-[var(--sand-ink)] hover:bg-[var(--sand-soft-hover)] whitespace-nowrap"
               >
-                <Upload className="h-4 w-4 text-[#D9C892]" />
+                <Upload className="h-4 w-4 text-[var(--sand)]" />
                 Import JSON
               </button>
             </div>
@@ -191,7 +191,7 @@ export const BackupView: React.FC<BackupViewProps> = ({
         {importError && (
           <div
             role="alert"
-            className="mt-5 rounded-xl border border-[#C99B92]/35 bg-[#C99B92]/12 px-4 py-3 text-xs text-[#E8C5BE]"
+            className="mt-5 rounded-xl border border-[var(--clay-border)] bg-[var(--clay-soft)] px-4 py-3 text-xs text-[var(--clay-ink)]"
           >
             {importError}
           </div>
@@ -201,8 +201,10 @@ export const BackupView: React.FC<BackupViewProps> = ({
       {/* Starter Deck Utility */}
       <section className="glass-panel rounded-2xl px-6 py-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 className="text-sm font-medium text-[#E9ECE8]">Starter Vocabulary Deck</h3>
-          <p className="mt-1 text-xs text-[#8E9690]">
+          <h3 className="text-sm font-medium text-[var(--ink-display)]">
+            Starter Vocabulary Deck
+          </h3>
+          <p className="mt-1 text-xs text-[var(--ink-secondary)]">
             Add the curated 14-word English–Persian sample deck back if you want fresh examples to test.
           </p>
         </div>
@@ -216,14 +218,14 @@ export const BackupView: React.FC<BackupViewProps> = ({
                   onRestoreStarterDeck();
                   setConfirmResetStarter(false);
                 }}
-                className="rounded-xl border border-[#94AE9A]/40 bg-[#94AE9A]/20 px-3.5 py-2 font-medium text-[#EEF1ED] hover:bg-[#94AE9A]/30 transition-colors"
+                className="btn-tactile rounded-xl border border-[var(--sage-border)] bg-[var(--sage-soft)] px-3.5 py-2 font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)]"
               >
                 Confirm Merge
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmResetStarter(false)}
-                className="rounded-xl px-3 py-2 text-[#A4ABA5] hover:text-[#E9ECE8] transition-colors"
+                className="rounded-xl px-3 py-2 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors"
               >
                 Cancel
               </button>
@@ -232,9 +234,9 @@ export const BackupView: React.FC<BackupViewProps> = ({
             <button
               type="button"
               onClick={() => setConfirmResetStarter(true)}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-medium text-[#D6DBD6] hover:bg-white/[0.08] transition-colors whitespace-nowrap"
+              className="btn-tactile inline-flex items-center gap-2 rounded-xl border border-[var(--divider-strong)] bg-[var(--subtle-bg)] px-4 py-2 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--subtle-bg-hover)] whitespace-nowrap"
             >
-              <RotateCcw className="h-3.5 w-3.5 text-[#A4ABA5]" />
+              <RotateCcw className="h-3.5 w-3.5 text-[var(--ink-secondary)]" />
               Load Sample Words
             </button>
           )}

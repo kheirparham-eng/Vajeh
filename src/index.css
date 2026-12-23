@@ -1,47 +1,203 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "Plus Jakarta Sans", "Vazirmatn", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-display: "Fraunces", "Vazirmatn", Georgia, serif;
   --font-persian: "Vazirmatn", "Plus Jakarta Sans", Tahoma, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
 
-  --color-canvas: #111312;
-  --color-surface: #181B19;
-  --color-surface-elevated: #1E2220;
-  --color-ink: #E9ECE8;
-  --color-ink-muted: #A4ABA5;
-  --color-ink-subtle: #737B75;
+/* ==========================================================================
+   Dual-Theme Semantic Tokens
+   Light Mode (:root): Warm off-white cream (#F9F7F0), warm ivory cards (#FFFDF7),
+   crisp dark charcoal text, and soft muted sage (#7FA68A) accents.
+   Dark Mode (.dark): Soft neutral dark slate (#111312) with muted sage & warm sand.
+   ========================================================================== */
 
-  --color-sage: #94AE9A;
-  --color-sage-bright: #AEC6B3;
-  --color-sage-dim: #5F7564;
+:root {
+  color-scheme: light;
 
-  --color-sand: #D9C892;
-  --color-sand-bright: #E7D9AC;
-  --color-sand-dim: #9C8E62;
+  --bg-canvas: #F9F7F0;
+  --bg-radial-sage: rgba(127, 166, 138, 0.13);
+  --bg-radial-sand: rgba(224, 206, 148, 0.16);
+  --bg-radial-bottom: rgba(140, 176, 150, 0.08);
 
-  --color-clay: #C99B92;
+  --card-solid-top: #FFFDF7;
+  --card-solid-bottom: #FCF9F0;
+  --card-solid-border: rgba(42, 46, 38, 0.1);
+  --card-solid-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    0 22px 46px -22px rgba(46, 42, 30, 0.16),
+    0 6px 16px -6px rgba(46, 42, 30, 0.07);
+  --card-solid-shadow-hover:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.98),
+    0 28px 54px -22px rgba(46, 42, 30, 0.2),
+    0 10px 22px -8px rgba(46, 42, 30, 0.08);
+
+  --glass-bg-top: rgba(255, 253, 247, 0.88);
+  --glass-bg-bottom: rgba(255, 252, 244, 0.76);
+  --glass-border: rgba(42, 46, 38, 0.085);
+  --glass-specular: rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 14px 36px -20px rgba(46, 42, 30, 0.12);
+
+  --topbar-bg: rgba(249, 247, 240, 0.84);
+  --topbar-border: rgba(42, 46, 38, 0.08);
+
+  --modal-backdrop: rgba(34, 36, 32, 0.36);
+  --modal-bg: #FFFDF7;
+
+  --input-bg: rgba(255, 253, 247, 0.95);
+  --input-bg-focus: #FFFDF9;
+  --input-border: rgba(42, 46, 38, 0.12);
+  --input-border-hover: rgba(42, 46, 38, 0.22);
+  --select-option-bg: #FFFDF7;
+
+  --subtle-bg: rgba(34, 38, 34, 0.042);
+  --subtle-bg-hover: rgba(34, 38, 34, 0.075);
+  --divider: rgba(42, 46, 38, 0.08);
+  --divider-strong: rgba(42, 46, 38, 0.14);
+
+  --ink-primary: #1E221F;
+  --ink-display: #181C19;
+  --ink-persian: #222622;
+  --ink-secondary: #525A54;
+  --ink-muted: #767F78;
+  --ink-placeholder: #8B948D;
+
+  --sage: #638D6F;
+  --sage-fill: #7FA68A;
+  --sage-bright: #537B5E;
+  --sage-soft: rgba(127, 166, 138, 0.16);
+  --sage-soft-hover: rgba(127, 166, 138, 0.25);
+  --sage-border: rgba(110, 152, 122, 0.4);
+  --sage-ink: #27432F;
+
+  --sand: #947834;
+  --sand-fill: #D5BE78;
+  --sand-soft: rgba(213, 190, 120, 0.22);
+  --sand-soft-hover: rgba(213, 190, 120, 0.32);
+  --sand-border: rgba(168, 140, 66, 0.36);
+  --sand-ink: #5A4719;
+
+  --clay: #A35D52;
+  --clay-soft: rgba(196, 128, 116, 0.16);
+  --clay-soft-hover: rgba(196, 128, 116, 0.25);
+  --clay-border: rgba(163, 93, 82, 0.36);
+  --clay-ink: #69332B;
+
+  --track-bg: rgba(34, 38, 34, 0.08);
+  --selection-bg: rgba(127, 166, 138, 0.28);
+  --selection-ink: #181C19;
+  --scrollbar-thumb: rgba(42, 46, 38, 0.16);
+  --scrollbar-thumb-hover: rgba(42, 46, 38, 0.28);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --bg-canvas: #111312;
+  --bg-radial-sage: rgba(148, 174, 154, 0.085);
+  --bg-radial-sand: rgba(217, 200, 146, 0.065);
+  --bg-radial-bottom: rgba(148, 174, 154, 0.05);
+
+  --card-solid-top: #1D211F;
+  --card-solid-bottom: #161917;
+  --card-solid-border: rgba(255, 255, 255, 0.1);
+  --card-solid-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.03),
+    0 28px 66px -24px rgba(0, 0, 0, 0.72),
+    0 6px 18px -6px rgba(0, 0, 0, 0.42);
+  --card-solid-shadow-hover:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.04),
+    0 34px 74px -24px rgba(0, 0, 0, 0.78),
+    0 10px 24px -8px rgba(0, 0, 0, 0.48);
+
+  --glass-bg-top: rgba(255, 255, 255, 0.048);
+  --glass-bg-bottom: rgba(255, 255, 255, 0.022);
+  --glass-border: rgba(255, 255, 255, 0.075);
+  --glass-specular: rgba(255, 255, 255, 0.09);
+  --glass-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.6);
+
+  --topbar-bg: rgba(17, 19, 18, 0.76);
+  --topbar-border: rgba(255, 255, 255, 0.065);
+
+  --modal-backdrop: rgba(0, 0, 0, 0.68);
+  --modal-bg: #1A1E1C;
+
+  --input-bg: rgba(255, 255, 255, 0.036);
+  --input-bg-focus: rgba(255, 255, 255, 0.055);
+  --input-border: rgba(255, 255, 255, 0.085);
+  --input-border-hover: rgba(255, 255, 255, 0.15);
+  --select-option-bg: #181B19;
+
+  --subtle-bg: rgba(255, 255, 255, 0.035);
+  --subtle-bg-hover: rgba(255, 255, 255, 0.075);
+  --divider: rgba(255, 255, 255, 0.065);
+  --divider-strong: rgba(255, 255, 255, 0.12);
+
+  --ink-primary: #E9ECE8;
+  --ink-display: #EEF1ED;
+  --ink-persian: #F1EFE8;
+  --ink-secondary: #A4ABA5;
+  --ink-muted: #767F79;
+  --ink-placeholder: #666E68;
+
+  --sage: #94AE9A;
+  --sage-fill: #94AE9A;
+  --sage-bright: #B8D0BD;
+  --sage-soft: rgba(148, 174, 154, 0.16);
+  --sage-soft-hover: rgba(148, 174, 154, 0.25);
+  --sage-border: rgba(148, 174, 154, 0.36);
+  --sage-ink: #DCE8DE;
+
+  --sand: #D9C892;
+  --sand-fill: #D9C892;
+  --sand-soft: rgba(217, 200, 146, 0.15);
+  --sand-soft-hover: rgba(217, 200, 146, 0.24);
+  --sand-border: rgba(217, 200, 146, 0.35);
+  --sand-ink: #EFE6C8;
+
+  --clay: #D6AAA0;
+  --clay-soft: rgba(201, 155, 146, 0.14);
+  --clay-soft-hover: rgba(201, 155, 146, 0.23);
+  --clay-border: rgba(201, 155, 146, 0.36);
+  --clay-ink: #ECCAC2;
+
+  --track-bg: rgba(255, 255, 255, 0.065);
+  --selection-bg: rgba(148, 174, 154, 0.26);
+  --selection-ink: #F2F5F1;
+  --scrollbar-thumb: rgba(255, 255, 255, 0.11);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.2);
 }
 
 @layer base {
   html {
-    color-scheme: dark;
-    background-color: var(--color-canvas);
-    color: var(--color-ink);
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
     font-family: var(--font-sans);
-    letter-spacing: 0.008em;
+    letter-spacing: 0.006em;
   }
 
   body {
     min-height: 100vh;
     overflow-x: hidden;
-    background-color: var(--color-canvas);
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
     background-image:
-      radial-gradient(62% 48% at 16% 8%, rgba(148, 174, 154, 0.085) 0%, rgba(148, 174, 154, 0) 70%),
-      radial-gradient(54% 46% at 86% 18%, rgba(217, 200, 146, 0.065) 0%, rgba(217, 200, 146, 0) 72%),
-      radial-gradient(60% 50% at 50% 96%, rgba(148, 174, 154, 0.05) 0%, rgba(17, 19, 18, 0) 75%);
+      radial-gradient(62% 48% at 16% 8%, var(--bg-radial-sage) 0%, transparent 70%),
+      radial-gradient(54% 46% at 86% 18%, var(--bg-radial-sand) 0%, transparent 72%),
+      radial-gradient(60% 50% at 50% 96%, var(--bg-radial-bottom) 0%, transparent 75%);
     background-attachment: fixed;
+    transition: background-color 280ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 220ms ease;
+  }
+
+  ::selection {
+    background-color: var(--selection-bg);
+    color: var(--selection-ink);
   }
 
   button,
@@ -50,76 +206,120 @@
   }
 
   :focus-visible {
-    outline: 2px solid rgba(148, 174, 154, 0.72);
+    outline: 2px solid var(--sage-fill);
     outline-offset: 2px;
   }
 }
 
-/* Liquid Glass / Frosted-Glass Surfaces */
-.glass-panel {
-  background: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.048) 0%,
-    rgba(255, 255, 255, 0.022) 100%
-  );
-  backdrop-filter: blur(24px) saturate(125%);
-  -webkit-backdrop-filter: blur(24px) saturate(125%);
-  border: 1px solid rgba(255, 255, 255, 0.075);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.09),
-    0 20px 50px -24px rgba(0, 0, 0, 0.6);
-}
+/* ==========================================================================
+   Surfaces: Frosted Glass Panels + Solid Opaque Flashcard Faces
+   ========================================================================== */
 
-.glass-card-elevated {
-  background: linear-gradient(
-    160deg,
-    rgba(255, 255, 255, 0.068) 0%,
-    rgba(255, 255, 255, 0.028) 55%,
-    rgba(148, 174, 154, 0.032) 100%
-  );
-  backdrop-filter: blur(32px) saturate(135%);
-  -webkit-backdrop-filter: blur(32px) saturate(135%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.glass-panel {
+  background: linear-gradient(165deg, var(--glass-bg-top) 0%, var(--glass-bg-bottom) 100%);
+  backdrop-filter: blur(22px) saturate(125%);
+  -webkit-backdrop-filter: blur(22px) saturate(125%);
+  border: 1px solid var(--glass-border);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.03),
-    0 28px 70px -26px rgba(0, 0, 0, 0.72);
+    inset 0 1px 0 0 var(--glass-specular),
+    var(--glass-shadow);
+  transition: background-color 240ms ease, border-color 200ms ease, box-shadow 220ms ease;
 }
 
 .glass-topbar {
-  background: rgba(17, 19, 18, 0.72);
+  background: var(--topbar-bg);
   backdrop-filter: blur(22px) saturate(130%);
   -webkit-backdrop-filter: blur(22px) saturate(130%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.065);
+  border-bottom: 1px solid var(--topbar-border);
+  transition: background-color 240ms ease, border-color 240ms ease;
+}
+
+.solid-elevated-card {
+  background: linear-gradient(162deg, var(--card-solid-top) 0%, var(--card-solid-bottom) 100%);
+  border: 1px solid var(--card-solid-border);
+  box-shadow: var(--card-solid-shadow);
+  transition: box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease,
+    background 240ms ease;
+}
+
+.modal-surface {
+  background: var(--modal-bg);
+  border: 1px solid var(--card-solid-border);
+  box-shadow: var(--card-solid-shadow);
 }
 
 .glass-input {
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.085);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  color: var(--ink-primary);
   transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-input::placeholder {
+  color: var(--ink-placeholder);
 }
 
 .glass-input:hover {
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--input-border-hover);
 }
 
 .glass-input:focus {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(148, 174, 154, 0.55);
+  background: var(--input-bg-focus);
+  border-color: var(--sage-fill);
+  box-shadow: 0 0 0 3px var(--sage-soft);
   outline: none;
 }
 
-/* 3D Flashcard Flip */
+.glass-input option {
+  background-color: var(--select-option-bg);
+  color: var(--ink-primary);
+}
+
+/* Tactile button micro-interactions */
+.btn-tactile {
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 200ms ease;
+}
+
+.btn-tactile:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: translateY(0) scale(0.975);
+}
+
+/* ==========================================================================
+   3D Flashcard Flip — 100% Opaque Faces, Zero Bleed-Through Across Browsers
+   ========================================================================== */
+
 .card-scene {
-  perspective: 1600px;
+  perspective: 1650px;
+  -webkit-perspective: 1650px;
+}
+
+.card-stage {
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 220ms ease;
+}
+
+.card-stage:hover .card-face {
+  box-shadow: var(--card-solid-shadow-hover);
 }
 
 .card-inner {
   position: relative;
   width: 100%;
   transform-style: preserve-3d;
-  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-transform-style: preserve-3d;
+  transition: transform 620ms cubic-bezier(0.32, 1.24, 0.56, 1);
+  will-change: transform;
 }
 
 .card-inner.is-flipped {
@@ -127,12 +327,224 @@
 }
 
 .card-face {
+  position: absolute;
+  inset: 0;
+  /* Opaque solid surface — NO backdrop-filter on 3D faces so backface-visibility never breaks */
+  background: linear-gradient(162deg, var(--card-solid-top) 0%, var(--card-solid-bottom) 100%);
+  border: 1px solid var(--card-solid-border);
+  box-shadow: var(--card-solid-shadow);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  isolation: isolate;
+  transition: box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease;
+}
+
+.card-face-front {
+  transform: rotateY(0deg) translateZ(1px);
+  z-index: 2;
 }
 
 .card-face-back {
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) translateZ(1px);
+  z-index: 1;
+}
+
+.card-inner.is-flipped .card-face-front {
+  z-index: 1;
+  pointer-events: none;
+}
+
+.card-inner.is-flipped .card-face-back {
+  z-index: 2;
+  pointer-events: auto;
+}
+
+.card-inner:not(.is-flipped) .card-face-back {
+  pointer-events: none;
+}
+
+/* Rating glow pulse on the flashcard */
+.card-pulse-again {
+  border-color: var(--clay-border) !important;
+  box-shadow: 0 0 0 3px var(--clay-soft), var(--card-solid-shadow) !important;
+}
+
+.card-pulse-hard {
+  border-color: var(--sand-border) !important;
+  box-shadow: 0 0 0 3px var(--sand-soft), var(--card-solid-shadow) !important;
+}
+
+.card-pulse-good,
+.card-pulse-easy {
+  border-color: var(--sage-border) !important;
+  box-shadow: 0 0 0 3px var(--sage-soft), var(--card-solid-shadow) !important;
+}
+
+/* ==========================================================================
+   Keyframes & Micro-Animations
+   ========================================================================== */
+
+@keyframes cardEnter {
+  0% {
+    opacity: 0;
+    transform: translateX(18px) scale(0.982);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes cardExit {
+  0% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-20px) scale(0.978);
+  }
+}
+
+@keyframes feedbackFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.94);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -14px) scale(0.98);
+  }
+}
+
+@keyframes viewFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes backdropIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes toastIn {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes progressSheen {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+@keyframes celebrationMote {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) rotate(0deg) scale(0.7);
+  }
+  18% {
+    opacity: 0.85;
+  }
+  75% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--mote-dx, 14px), -92px, 0) rotate(var(--mote-rot, 110deg)) scale(1);
+  }
+}
+
+@keyframes completionHalo {
+  0%, 100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.12);
+  }
+}
+
+.animate-card-enter {
+  animation: cardEnter 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-card-exit {
+  animation: cardExit 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.animate-feedback-float {
+  animation: feedbackFloat 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-view-fade {
+  animation: viewFadeIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-modal-in {
+  animation: modalIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-backdrop-in {
+  animation: backdropIn 180ms ease-out both;
+}
+
+.animate-toast-in {
+  animation: toastIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-progress-sheen {
+  animation: progressSheen 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-celebration-mote {
+  animation: celebrationMote var(--mote-dur, 2.8s) cubic-bezier(0.2, 0.7, 0.3, 1) var(--mote-delay, 0s) both;
+}
+
+.animate-completion-halo {
+  animation: completionHalo 3.4s ease-in-out infinite;
 }
 
 /* Persian RTL Typography Helper */
@@ -146,21 +558,38 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card-inner {
-    transition: opacity 150ms ease;
+    transition: none;
     transform-style: flat;
   }
   .card-inner.is-flipped {
     transform: none;
   }
+  .card-face-front,
+  .card-face-back {
+    transform: none;
+  }
   .card-inner.is-flipped .card-face-front {
     opacity: 0;
-    pointer-events: none;
+    visibility: hidden;
   }
   .card-inner:not(.is-flipped) .card-face-back {
     opacity: 0;
-    pointer-events: none;
+    visibility: hidden;
   }
-  .card-face-back {
+  .animate-card-enter,
+  .animate-card-exit,
+  .animate-feedback-float,
+  .animate-view-fade,
+  .animate-modal-in,
+  .animate-backdrop-in,
+  .animate-toast-in,
+  .animate-progress-sheen,
+  .animate-celebration-mote,
+  .animate-completion-halo {
+    animation: none !important;
+  }
+  .btn-tactile:hover:not(:disabled),
+  .btn-tactile:active:not(:disabled) {
     transform: none;
   }
 }
@@ -176,10 +605,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--scrollbar-thumb);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--scrollbar-thumb-hover);
 }

@@ -33,54 +33,60 @@ export const DailyProgressBar: React.FC<DailyProgressBarProps> = ({
         <div className="flex flex-wrap items-baseline gap-x-7 gap-y-2">
           <div className="flex items-baseline gap-2.5">
             <span
-              className={`font-mono text-lg font-medium tabular-nums ${
-                dueTodayCount > 0 ? 'text-[#D9C892]' : 'text-[#94AE9A]'
+              className={`font-mono text-lg font-medium tabular-nums transition-colors duration-300 ${
+                dueTodayCount > 0 ? 'text-[var(--sand)]' : 'text-[var(--sage)]'
               }`}
             >
               {dueTodayCount}
             </span>
-            <span className="text-xs text-[#A4ABA5]">Due today</span>
+            <span className="text-xs text-[var(--ink-secondary)]">Due today</span>
           </div>
 
-          <span className="hidden h-3.5 w-px bg-white/10 sm:inline-block" aria-hidden="true" />
+          <span
+            className="hidden h-3.5 w-px bg-[var(--divider-strong)] sm:inline-block"
+            aria-hidden="true"
+          />
 
           <div className="flex items-baseline gap-2.5">
-            <span className="font-mono text-lg font-medium tabular-nums text-[#E9ECE8]">
+            <span className="font-mono text-lg font-medium tabular-nums text-[var(--ink-display)]">
               {reviewedTodayCount}
             </span>
-            <span className="text-xs text-[#A4ABA5]">Reviewed today</span>
+            <span className="text-xs text-[var(--ink-secondary)]">Reviewed today</span>
           </div>
 
-          <span className="hidden h-3.5 w-px bg-white/10 sm:inline-block" aria-hidden="true" />
+          <span
+            className="hidden h-3.5 w-px bg-[var(--divider-strong)] sm:inline-block"
+            aria-hidden="true"
+          />
 
           <div className="flex items-baseline gap-2.5">
-            <span className="font-mono text-lg font-medium tabular-nums text-[#94AE9A]">
+            <span className="font-mono text-lg font-medium tabular-nums text-[var(--sage)]">
               {masteredCount}
             </span>
-            <span className="text-xs text-[#A4ABA5]">
+            <span className="text-xs text-[var(--ink-secondary)]">
               Mastered{' '}
-              <span className="font-mono text-[#737B75] tabular-nums">
+              <span className="font-mono text-[var(--ink-muted)] tabular-nums">
                 / {totalCount}
               </span>
             </span>
           </div>
         </div>
 
-        <div className="flex items-baseline gap-3 text-xs text-[#737B75] tabular-nums">
+        <div className="flex items-baseline gap-3 text-xs text-[var(--ink-muted)] tabular-nums">
           <span>
             Today{' '}
-            <span className="font-mono text-[#A4ABA5]">{dailyProgress}%</span>
+            <span className="font-mono text-[var(--ink-secondary)]">{dailyProgress}%</span>
           </span>
           <span aria-hidden="true">·</span>
           <span>
             Mastery{' '}
-            <span className="font-mono text-[#94AE9A]">{masteryRatio}%</span>
+            <span className="font-mono text-[var(--sage)]">{masteryRatio}%</span>
           </span>
         </div>
       </div>
 
       <div
-        className="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]"
+        className="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--track-bg)]"
         role="progressbar"
         aria-valuenow={dailyProgress}
         aria-valuemin={0}
@@ -88,13 +94,24 @@ export const DailyProgressBar: React.FC<DailyProgressBarProps> = ({
         aria-label="Daily review completion"
       >
         <div
-          className="h-full rounded-full transition-transform duration-500 ease-out origin-left"
+          className="relative h-full overflow-hidden rounded-full origin-left transition-transform duration-700 ease-out"
           style={{
             transform: `scaleX(${Math.max(dailyProgress / 100, dailyProgress > 0 ? 0.02 : 0)})`,
             background:
-              'linear-gradient(90deg, rgba(148, 174, 154, 0.92) 0%, rgba(217, 200, 146, 0.88) 100%)',
+              'linear-gradient(90deg, var(--sage-fill) 0%, var(--sand-fill) 100%)',
           }}
-        />
+        >
+          {dailyProgress > 0 && (
+            <span
+              aria-hidden="true"
+              className="animate-progress-sheen absolute inset-y-0 left-0 w-1/3"
+              style={{
+                background:
+                  'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.38) 50%, transparent 100%)',
+              }}
+            />
+          )}
+        </div>
       </div>
     </section>
   );

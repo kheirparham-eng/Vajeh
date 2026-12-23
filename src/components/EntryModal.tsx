@@ -139,7 +139,8 @@ export const EntryModal: React.FC<EntryModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 px-4 py-6 backdrop-blur-md"
+      className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center px-4 py-6 backdrop-blur-md"
+      style={{ backgroundColor: 'var(--modal-backdrop)' }}
       onClick={onClose}
     >
       <div
@@ -147,12 +148,12 @@ export const EntryModal: React.FC<EntryModalProps> = ({
         aria-modal="true"
         aria-labelledby="entry-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="glass-card-elevated max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl p-6 sm:p-8"
+        className="animate-modal-in modal-surface max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl p-6 sm:p-8"
       >
-        <div className="flex items-center justify-between gap-4 border-b border-white/[0.07] pb-4">
+        <div className="flex items-center justify-between gap-4 border-b border-[var(--divider)] pb-4">
           <h2
             id="entry-modal-title"
-            className="font-display text-xl font-medium text-[#EEF1ED]"
+            className="font-display text-xl font-medium text-[var(--ink-display)]"
           >
             {editingEntry ? 'Edit Vocabulary Entry' : 'Add New Word'}
           </h2>
@@ -160,7 +161,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#8E9690] hover:bg-white/[0.06] hover:text-[#E9ECE8] transition-colors"
+            className="btn-tactile flex h-9 w-9 items-center justify-center rounded-xl text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -170,7 +171,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
           {error && (
             <div
               role="alert"
-              className="rounded-xl border border-[#C99B92]/35 bg-[#C99B92]/12 px-4 py-2.5 text-xs text-[#E8C5BE]"
+              className="rounded-xl border border-[var(--clay-border)] bg-[var(--clay-soft)] px-4 py-2.5 text-xs text-[var(--clay-ink)]"
             >
               {error}
             </div>
@@ -180,7 +181,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
           <div className="space-y-1.5">
             <label
               htmlFor="field-english"
-              className="block text-xs font-medium text-[#A4ABA5]"
+              className="block text-xs font-medium text-[var(--ink-secondary)]"
             >
               English word or phrase
             </label>
@@ -195,7 +196,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
                 if (error) setError(null);
               }}
               placeholder="e.g. ephemeral, cut corners"
-              className="glass-input w-full rounded-xl px-4 py-2.5 text-base text-[#EEF1ED] placeholder:text-[#666E68]"
+              className="glass-input w-full rounded-xl px-4 py-2.5 text-base"
             />
           </div>
 
@@ -203,7 +204,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
           <div className="space-y-1.5">
             <label
               htmlFor="field-persian"
-              className="block text-xs font-medium text-[#A4ABA5]"
+              className="block text-xs font-medium text-[var(--ink-secondary)]"
             >
               Persian meaning
             </label>
@@ -218,7 +219,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
                 if (error) setError(null);
               }}
               placeholder="مثلاً: گذرا، ناپایدار، زودگذر"
-              className="glass-input persian-text w-full rounded-xl px-4 py-2.5 text-right text-base text-[#F0EDE5] placeholder:text-[#666E68]"
+              className="glass-input persian-text w-full rounded-xl px-4 py-2.5 text-right text-base"
             />
           </div>
 
@@ -227,7 +228,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
             <div className="space-y-1.5">
               <label
                 htmlFor="field-pos"
-                className="block text-xs font-medium text-[#A4ABA5]"
+                className="block text-xs font-medium text-[var(--ink-secondary)]"
               >
                 Part of speech
               </label>
@@ -235,7 +236,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
                 id="field-pos"
                 value={partOfSpeech}
                 onChange={(e) => setPartOfSpeech(e.target.value as PartOfSpeech)}
-                className="glass-input w-full rounded-xl bg-[#181B19] px-3.5 py-2.5 text-sm text-[#E9ECE8]"
+                className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm"
               >
                 {PARTS_OF_SPEECH.map((pos) => (
                   <option key={pos.value} value={pos.value}>
@@ -248,10 +249,10 @@ export const EntryModal: React.FC<EntryModalProps> = ({
             <div className="space-y-1.5">
               <label
                 htmlFor="field-ipa"
-                className="block text-xs font-medium text-[#A4ABA5]"
+                className="block text-xs font-medium text-[var(--ink-secondary)]"
               >
                 Pronunciation / IPA{' '}
-                <span className="text-[#666E68]">(optional)</span>
+                <span className="text-[var(--ink-muted)]">(optional)</span>
               </label>
               <input
                 id="field-ipa"
@@ -260,7 +261,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
                 value={ipa}
                 onChange={(e) => setIpa(e.target.value)}
                 placeholder="/ɪˈfem.ər.əl/"
-                className="glass-input w-full rounded-xl px-4 py-2.5 font-mono text-sm text-[#DCE7DE] placeholder:text-[#666E68]"
+                className="glass-input w-full rounded-xl px-4 py-2.5 font-mono text-sm"
               />
             </div>
           </div>
@@ -269,10 +270,10 @@ export const EntryModal: React.FC<EntryModalProps> = ({
           <div className="space-y-1.5">
             <label
               htmlFor="field-example"
-              className="block text-xs font-medium text-[#A4ABA5]"
+              className="block text-xs font-medium text-[var(--ink-secondary)]"
             >
               Example sentence{' '}
-              <span className="text-[#666E68]">(optional)</span>
+              <span className="text-[var(--ink-muted)]">(optional)</span>
             </label>
             <textarea
               id="field-example"
@@ -281,7 +282,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
               value={example}
               onChange={(e) => setExample(e.target.value)}
               placeholder="Write a short sentence showing how the word is naturally used."
-              className="glass-input w-full resize-none rounded-xl px-4 py-2.5 text-sm leading-relaxed text-[#E9ECE8] placeholder:text-[#666E68]"
+              className="glass-input w-full resize-none rounded-xl px-4 py-2.5 text-sm leading-relaxed"
             />
           </div>
 
@@ -289,10 +290,10 @@ export const EntryModal: React.FC<EntryModalProps> = ({
           <div className="space-y-2">
             <label
               htmlFor="field-tags"
-              className="block text-xs font-medium text-[#A4ABA5]"
+              className="block text-xs font-medium text-[var(--ink-secondary)]"
             >
               Tags{' '}
-              <span className="text-[#666E68]">(press Enter or comma to add)</span>
+              <span className="text-[var(--ink-muted)]">(press Enter or comma to add)</span>
             </label>
 
             <input
@@ -313,7 +314,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
                 if (tagDraft.trim()) commitTagDraft(tagDraft);
               }}
               placeholder="e.g. academic, daily, literature"
-              className="glass-input w-full rounded-xl px-4 py-2.5 text-sm text-[#E9ECE8] placeholder:text-[#666E68]"
+              className="glass-input w-full rounded-xl px-4 py-2.5 text-sm"
             />
 
             {tags.length > 0 && (
@@ -323,10 +324,10 @@ export const EntryModal: React.FC<EntryModalProps> = ({
                     key={tag}
                     type="button"
                     onClick={() => setTags((prev) => prev.filter((t) => t !== tag))}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#94AE9A]/30 bg-[#94AE9A]/12 px-2.5 py-1 text-xs text-[#DCE7DE] hover:bg-[#94AE9A]/20 transition-colors"
+                    className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border border-[var(--sage-border)] bg-[var(--sage-soft)] px-2.5 py-1 text-xs font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)]"
                   >
                     <span>{tag}</span>
-                    <X className="h-3 w-3 text-[#94AE9A]" />
+                    <X className="h-3 w-3 text-[var(--sage)]" />
                   </button>
                 ))}
               </div>
@@ -334,13 +335,13 @@ export const EntryModal: React.FC<EntryModalProps> = ({
 
             {suggestedTags.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
-                <span className="text-[#666E68] mr-1">Suggestions:</span>
+                <span className="text-[var(--ink-muted)] mr-1">Suggestions:</span>
                 {suggestedTags.map((tag) => (
                   <button
                     key={tag}
                     type="button"
                     onClick={() => toggleSuggestedTag(tag)}
-                    className="rounded-lg px-2 py-0.5 text-[#8E9690] hover:bg-white/[0.06] hover:text-[#E9ECE8] transition-colors"
+                    className="btn-tactile rounded-lg px-2 py-0.5 text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]"
                   >
                     + {tag}
                   </button>
@@ -350,17 +351,17 @@ export const EntryModal: React.FC<EntryModalProps> = ({
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 border-t border-white/[0.07] pt-5">
+          <div className="flex items-center justify-end gap-3 border-t border-[var(--divider)] pt-5">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#A4ABA5] hover:bg-white/[0.05] hover:text-[#E9ECE8] transition-colors"
+              className="btn-tactile rounded-xl px-4 py-2.5 text-sm font-medium text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-xl border border-[#94AE9A]/40 bg-[#94AE9A]/22 px-5 py-2.5 text-sm font-medium text-[#EEF1ED] hover:bg-[#94AE9A]/32 transition-colors"
+              className="btn-tactile rounded-xl border border-[var(--sage-border)] bg-[var(--sage-soft)] px-5 py-2.5 text-sm font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)]"
             >
               {editingEntry ? 'Save Changes' : 'Add Word'}
             </button>
