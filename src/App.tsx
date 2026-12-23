@@ -1,5 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Download, Moon, Plus, Sun, Upload } from 'lucide-react';
+import {
+  Archive,
+  BookOpen,
+  Download,
+  Layers,
+  Moon,
+  Plus,
+  Sun,
+  Upload,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import { BackupView } from './components/BackupView';
 import { DailyProgressBar } from './components/DailyProgressBar';
 import { EntryModal } from './components/EntryModal';
@@ -12,6 +23,12 @@ import {
   getMasteryStatus,
   isDueToday,
 } from './lib/sm2';
+import {
+  loadSoundPreference,
+  playUnmutePip,
+  saveSoundPreference,
+  unlockAudioContext,
+} from './lib/sounds';
 import {
   buildExportPayload,
   createEntryFromForm,
@@ -54,8 +71,13 @@ interface ToastMessage {
 
 export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => loadInitialTheme());
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() =>
+    loadSoundPreference()
+  );
   const [entries, setEntries] = useState<VocabEntry[]>(() => loadEntries());
-  const [dailyStats, setDailyStats] = useState<DailyStats>(() => loadDailyStats());
+  const [dailyStats, setDailyStats] = useState<DailyStats>(() =>
+    loadDailyStats()
+  );
   const [activeTab, setActiveTab] = useState<ActiveTab>('study');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingEntry, setEditingEntry] = useState<VocabEntry | null>(null);
@@ -64,13 +86,16 @@ export default function App() {
   const quickImportRef = useRef<HTMLInputElement>(null);
   const toastTimerRef = useRef<number | null>(null);
 
-  // Sync dark/light theme class on <html> and persist to localStorage
+  // Sync dark/light theme class on <html>, update mobile theme-color meta, and persist
   useEffect(() => {
     const root = document.documentElement;
+    const themeColorMeta = document.getElementById('theme-color-meta');
     if (theme === 'dark') {
       root.classList.add('dark');
+      themeColorMeta?.setAttribute('content', '#111312');
     } else {
       root.classList.remove('dark');
+      themeColorMeta?.setAttribute('content', '#F9F7F0');
     }
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
@@ -78,6 +103,26 @@ export default function App() {
       // Ignore storage errors
     }
   }, [theme]);
+
+  // Persist sound mute preference
+  useEffect(() => {
+    saveSoundPreference(soundEnabled);
+  }, [soundEnabled]);
+
+  // Unlock Web Audio API cleanly on first user interaction (tap / click / keypress)
+  useEffect(() => {
+    const handleFirstGesture = () => {
+      unlockAudioContext();
+      window.removeEventListener('pointerdown', handleFirstGesture);
+      window.removeEventListener('keydown', handleFirstGesture);
+    };
+    window.addEventListener('pointerdown', handleFirstGesture, { passive: true });
+    window.addEventListener('keydown', handleFirstGesture, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', handleFirstGesture);
+      window.removeEventListener('keydown', handleFirstGesture);
+    };
+  }, []);
 
   // Automatic offline persistence
   useEffect(() => {
@@ -133,6 +178,17 @@ export default function App() {
 
   const handleToggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
+  const handleToggleSound = () => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      if (next) {
+        unlockAudioContext();
+        playUnmutePip();
+      }
+      return next;
+    });
   };
 
   const handleOpenAddModal = () => {
@@ -319,11 +375,11 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col text-[var(--ink-primary)]">
-      {/* Top Bar */}
-      <header className="glass-topbar sticky top-0 z-30">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 sm:gap-8 px-5 py-3.5 sm:px-8">
-          {/* Zone 1: Single-element brand wordmark */}
+    <div className="min-h-[100dvh] flex flex-col text-[var(--ink-primary)]">
+      {/* Sticky Top Bar (compact on mobile with notch safe-area; full 3-zone on desktop) */}
+      <header className="glass-topbar sticky top-0 z-30 pt-safe px-safe">
+        <div className="mx-auto flex h-14 sm:h-16 max-w-5xl items-center justify-between gap-4 sm:gap-8 px-4 sm:px-8">
+          {/* Zone 1: Brand wordmark */}
           <button
             type="button"
             onClick={() => setActiveTab('study')}
@@ -332,10 +388,10 @@ export default function App() {
             Vajeh
           </button>
 
-          {/* Zone 2: Clean single-line text navigation links */}
+          {/* Zone 2: Desktop single-line text navigation links */}
           <nav
             aria-label="Primary navigation"
-            className="flex items-center gap-5 sm:gap-8 text-sm font-medium"
+            className="hidden md:flex items-center gap-8 text-sm font-medium"
           >
             {navItems.map((item) => {
               const active = activeTab === item.id;
@@ -363,8 +419,23 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: Theme Switcher + Primary Add Word Action */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Zone 3: Sound Mute + Theme Switcher + Desktop Add Word CTA */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleToggleSound}
+              aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+              aria-pressed={soundEnabled}
+              title={soundEnabled ? 'Sound effects on' : 'Sound effects muted'}
+              className="btn-tactile flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-xl border border-[var(--divider)] bg-[var(--subtle-bg)] text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-display)]"
+            >
+              {soundEnabled ? (
+                <Volume2 className="h-[18px] w-[18px] md:h-4 md:w-4 text-[var(--sage)]" />
+              ) : (
+                <VolumeX className="h-[18px] w-[18px] md:h-4 md:w-4 text-[var(--ink-muted)]" />
+              )}
+            </button>
+
             <button
               type="button"
               onClick={handleToggleTheme}
@@ -374,19 +445,19 @@ export default function App() {
               title={
                 theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'
               }
-              className="btn-tactile flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--divider)] bg-[var(--subtle-bg)] text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-display)]"
+              className="btn-tactile flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-xl border border-[var(--divider)] bg-[var(--subtle-bg)] text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-display)]"
             >
               {theme === 'dark' ? (
-                <Sun className="h-4 w-4 text-[var(--sand)]" />
+                <Sun className="h-[18px] w-[18px] md:h-4 md:w-4 text-[var(--sand)]" />
               ) : (
-                <Moon className="h-4 w-4 text-[var(--sage)]" />
+                <Moon className="h-[18px] w-[18px] md:h-4 md:w-4 text-[var(--sage)]" />
               )}
             </button>
 
             <button
               type="button"
               onClick={handleOpenAddModal}
-              className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border border-[var(--sage-border)] bg-[var(--sage-soft)] px-3.5 py-2 text-xs font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)] whitespace-nowrap shrink-0"
+              className="btn-tactile hidden md:inline-flex items-center gap-1.5 rounded-xl border border-[var(--sage-border)] bg-[var(--sage-soft)] px-3.5 py-2 text-xs font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)] whitespace-nowrap shrink-0"
             >
               <Plus className="h-3.5 w-3.5 text-[var(--sage)]" />
               <span>Add Word</span>
@@ -395,8 +466,8 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Content Canvas */}
-      <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-7 sm:px-8 sm:py-10 space-y-8">
+      {/* Main Content Canvas (clears mobile bottom tab bar cleanly) */}
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-5 pb-24 sm:px-8 sm:pt-8 md:pb-10 px-safe space-y-5 sm:space-y-8">
         <DailyProgressBar
           dueTodayCount={dueTodayCount}
           reviewedTodayCount={
@@ -413,6 +484,7 @@ export default function App() {
               dailyStats.date === todayStr ? dailyStats.reviewedCount : 0
             }
             isModalOpen={isModalOpen}
+            soundEnabled={soundEnabled}
             onRateEntry={handleRateEntry}
             onEditEntry={handleEditEntry}
             onOpenAddModal={handleOpenAddModal}
@@ -441,9 +513,9 @@ export default function App() {
         )}
       </main>
 
-      {/* Quiet Footer with Quick Offline JSON Actions */}
-      <footer className="border-t border-[var(--divider)] mt-auto">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8 text-xs text-[var(--ink-muted)]">
+      {/* Quiet Desktop Footer with Quick Offline JSON Actions */}
+      <footer className="hidden md:block border-t border-[var(--divider)] mt-auto">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-8 py-5 text-xs text-[var(--ink-muted)]">
           <span>Saved locally in your browser · Works completely offline</span>
 
           <div className="flex items-center gap-4">
@@ -477,6 +549,72 @@ export default function App() {
         </div>
       </footer>
 
+      {/* Mobile Fixed Bottom Tab Bar (Thumb-Zone Ergonomics + Safe Area) */}
+      <nav
+        aria-label="Mobile navigation"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 glass-bottombar pb-safe px-safe"
+      >
+        <div className="grid grid-cols-4 items-center h-14 max-w-lg mx-auto px-1">
+          <button
+            type="button"
+            onClick={() => setActiveTab('study')}
+            aria-current={activeTab === 'study' ? 'page' : undefined}
+            className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl transition-colors ${
+              activeTab === 'study'
+                ? 'text-[var(--sage)]'
+                : 'text-[var(--ink-secondary)]'
+            }`}
+          >
+            <div className="relative flex items-center justify-center">
+              <Layers className="h-5 w-5" />
+              {dueTodayCount > 0 && (
+                <span className="ml-1 font-mono text-[10px] font-medium tabular-nums text-[var(--sand)]">
+                  {dueTodayCount}
+                </span>
+              )}
+            </div>
+            <span className="text-[11px] font-medium leading-none">Review</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('vocabulary')}
+            aria-current={activeTab === 'vocabulary' ? 'page' : undefined}
+            className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl transition-colors ${
+              activeTab === 'vocabulary'
+                ? 'text-[var(--sage)]'
+                : 'text-[var(--ink-secondary)]'
+            }`}
+          >
+            <BookOpen className="h-5 w-5" />
+            <span className="text-[11px] font-medium leading-none">Word List</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('backup')}
+            aria-current={activeTab === 'backup' ? 'page' : undefined}
+            className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl transition-colors ${
+              activeTab === 'backup'
+                ? 'text-[var(--sage)]'
+                : 'text-[var(--ink-secondary)]'
+            }`}
+          >
+            <Archive className="h-5 w-5" />
+            <span className="text-[11px] font-medium leading-none">Backup</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOpenAddModal}
+            className="flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl text-[var(--sage)] active:scale-95 transition-transform"
+          >
+            <Plus className="h-5 w-5" />
+            <span className="text-[11px] font-medium leading-none">Add Word</span>
+          </button>
+        </div>
+      </nav>
+
       {/* Add / Edit Modal */}
       <EntryModal
         isOpen={isModalOpen}
@@ -489,13 +627,13 @@ export default function App() {
         onSave={handleSaveEntry}
       />
 
-      {/* Gentle Floating Feedback Toast */}
+      {/* Gentle Floating Feedback Toast (positioned above mobile bottom bar) */}
       {toast && (
         <div
           key={toast.id}
           role="status"
           aria-live="polite"
-          className="animate-toast-in fixed bottom-6 right-6 z-50 max-w-sm"
+          className="animate-toast-in fixed bottom-20 left-4 right-4 sm:left-auto sm:right-6 md:bottom-6 z-50 sm:max-w-sm"
         >
           <div
             className={`modal-surface rounded-2xl px-4 py-3 text-xs font-medium ${

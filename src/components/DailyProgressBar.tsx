@@ -27,19 +27,21 @@ export const DailyProgressBar: React.FC<DailyProgressBarProps> = ({
   return (
     <section
       aria-label="Daily study progress"
-      className="glass-panel rounded-2xl px-5 py-4 sm:px-6"
+      className="glass-panel rounded-2xl px-4 py-3.5 sm:px-6 sm:py-4"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
-        <div className="flex flex-wrap items-baseline gap-x-7 gap-y-2">
-          <div className="flex items-baseline gap-2.5">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-8 sm:gap-y-3">
+        <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-baseline sm:gap-x-7 sm:gap-y-2">
+          <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-2.5">
             <span
-              className={`font-mono text-lg font-medium tabular-nums transition-colors duration-300 ${
+              className={`font-mono text-base sm:text-lg font-medium tabular-nums transition-colors duration-300 ${
                 dueTodayCount > 0 ? 'text-[var(--sand)]' : 'text-[var(--sage)]'
               }`}
             >
               {dueTodayCount}
             </span>
-            <span className="text-xs text-[var(--ink-secondary)]">Due today</span>
+            <span className="text-[11px] sm:text-xs text-[var(--ink-secondary)]">
+              Due today
+            </span>
           </div>
 
           <span
@@ -47,11 +49,13 @@ export const DailyProgressBar: React.FC<DailyProgressBarProps> = ({
             aria-hidden="true"
           />
 
-          <div className="flex items-baseline gap-2.5">
-            <span className="font-mono text-lg font-medium tabular-nums text-[var(--ink-display)]">
+          <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-2.5">
+            <span className="font-mono text-base sm:text-lg font-medium tabular-nums text-[var(--ink-display)]">
               {reviewedTodayCount}
             </span>
-            <span className="text-xs text-[var(--ink-secondary)]">Reviewed today</span>
+            <span className="text-[11px] sm:text-xs text-[var(--ink-secondary)]">
+              Reviewed
+            </span>
           </div>
 
           <span
@@ -59,20 +63,23 @@ export const DailyProgressBar: React.FC<DailyProgressBarProps> = ({
             aria-hidden="true"
           />
 
-          <div className="flex items-baseline gap-2.5">
-            <span className="font-mono text-lg font-medium tabular-nums text-[var(--sage)]">
+          <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-2.5">
+            <span className="font-mono text-base sm:text-lg font-medium tabular-nums text-[var(--sage)]">
               {masteredCount}
+              <span className="text-xs text-[var(--ink-muted)] sm:hidden">
+                /{totalCount}
+              </span>
             </span>
-            <span className="text-xs text-[var(--ink-secondary)]">
+            <span className="text-[11px] sm:text-xs text-[var(--ink-secondary)]">
               Mastered{' '}
-              <span className="font-mono text-[var(--ink-muted)] tabular-nums">
+              <span className="hidden sm:inline font-mono text-[var(--ink-muted)] tabular-nums">
                 / {totalCount}
               </span>
             </span>
           </div>
         </div>
 
-        <div className="flex items-baseline gap-3 text-xs text-[var(--ink-muted)] tabular-nums">
+        <div className="hidden sm:flex items-baseline gap-3 text-xs text-[var(--ink-muted)] tabular-nums">
           <span>
             Today{' '}
             <span className="font-mono text-[var(--ink-secondary)]">{dailyProgress}%</span>
@@ -86,7 +93,7 @@ export const DailyProgressBar: React.FC<DailyProgressBarProps> = ({
       </div>
 
       <div
-        className="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--track-bg)]"
+        className="mt-3 sm:mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--track-bg)]"
         role="progressbar"
         aria-valuenow={dailyProgress}
         aria-valuemin={0}

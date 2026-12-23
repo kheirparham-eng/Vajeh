@@ -2,7 +2,10 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
     <title>Vajeh — English–Persian Vocabulary</title>
     <meta
       name="description"
@@ -15,15 +18,31 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- PWA & Mobile Home Screen Metadata -->
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <meta id="theme-color-meta" name="theme-color" content="#111312" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F9F7F0" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111312" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Vajeh" />
+
     <script>
       (function () {
         try {
           var saved = localStorage.getItem('vajeh_theme_v1');
           var root = document.documentElement;
+          var meta = document.getElementById('theme-color-meta');
           if (saved === 'light') {
             root.classList.remove('dark');
+            if (meta) meta.setAttribute('content', '#F9F7F0');
           } else {
             root.classList.add('dark');
+            if (meta) meta.setAttribute('content', '#111312');
           }
         } catch (e) {}
       })();

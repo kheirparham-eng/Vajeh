@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { Download, RotateCcw, Upload } from 'lucide-react';
+import { Download, RotateCcw, Smartphone, Upload } from 'lucide-react';
+import { usePWAInstall } from '../hooks/usePWAInstall';
 import { buildExportPayload, parseImportJson } from '../lib/storage';
 import { getLocalDateString } from '../lib/sm2';
 import type { DailyStats, VocabEntry } from '../types/vocab';
@@ -23,6 +24,9 @@ export const BackupView: React.FC<BackupViewProps> = ({
   const [importMode, setImportMode] = useState<'merge' | 'replace'>('merge');
   const [importError, setImportError] = useState<string | null>(null);
   const [confirmResetStarter, setConfirmResetStarter] = useState(false);
+  const [showIOSGuide, setShowIOSGuide] = useState(false);
+
+  const { isInstallable, isInstalled, isIOS, promptInstall } = usePWAInstall();
 
   const storageBytes = new Blob([JSON.stringify(entries)]).size;
   const storageKb = Math.max(1, Math.round(storageBytes / 1024));
@@ -69,11 +73,22 @@ export const BackupView: React.FC<BackupViewProps> = ({
     }
   };
 
+  const handleInstallClick = async () => {
+    if (isInstallable) {
+      const accepted = await promptInstall();
+      if (accepted) {
+        onNotify('Vajeh added to your home screen.', 'sage');
+      }
+      return;
+    }
+    setShowIOSGuide((prev) => !prev);
+  };
+
   return (
-    <div className="mx-auto max-w-3xl space-y-6 animate-view-fade">
-      <section className="glass-panel rounded-2xl p-6 sm:p-8">
+    <div className="mx-auto max-w-3xl space-y-5 sm:space-y-6 animate-view-fade">
+      <section className="glass-panel rounded-2xl p-5 sm:p-8">
         <div className="max-w-xl">
-          <h2 className="font-display text-2xl font-medium tracking-tight text-[var(--ink-display)]">
+          <h2 className="font-display text-xl sm:text-2xl font-medium tracking-tight text-[var(--ink-display)]">
             Offline Storage & JSON Backup
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
@@ -82,7 +97,7 @@ export const BackupView: React.FC<BackupViewProps> = ({
         </div>
 
         {/* Quiet Local Data Summary */}
-        <div className="mt-6 flex flex-wrap items-baseline gap-x-8 gap-y-2 border-y border-[var(--divider)] py-4 text-xs text-[var(--ink-secondary)] tabular-nums">
+        <div className="mt-5 sm:mt-6 flex flex-wrap items-baseline gap-x-7 gap-y-2 border-y border-[var(--divider)] py-4 text-xs text-[var(--ink-secondary)] tabular-nums">
           <div>
             <span className="font-mono text-base font-medium text-[var(--ink-display)]">
               {entries.length}
@@ -119,7 +134,7 @@ export const BackupView: React.FC<BackupViewProps> = ({
                 type="button"
                 onClick={handleExport}
                 disabled={entries.length === 0}
-                className="btn-tactile inline-flex items-center gap-2 rounded-xl border border-[var(--sage-border)] bg-[var(--sage-soft)] px-5 py-2.5 text-sm font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+                className="btn-tactile inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[var(--sage-border)] bg-[var(--sage-soft)] px-5 py-2.5 text-sm font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
               >
                 <Download className="h-4 w-4 text-[var(--sage)]" />
                 Export JSON
@@ -140,12 +155,12 @@ export const BackupView: React.FC<BackupViewProps> = ({
               <div
                 role="group"
                 aria-label="Import merge behavior"
-                className="inline-flex items-center gap-0.5 rounded-xl border border-[var(--divider)] bg-[var(--subtle-bg)] p-1"
+                className="grid grid-cols-2 sm:inline-flex items-center gap-0.5 rounded-xl border border-[var(--divider)] bg-[var(--subtle-bg)] p-1"
               >
                 <button
                   type="button"
                   onClick={() => setImportMode('merge')}
-                  className={`btn-tactile rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
+                  className={`btn-tactile min-h-[38px] sm:min-h-[32px] rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
                     importMode === 'merge'
                       ? 'bg-[var(--sand-soft)] text-[var(--sand-ink)]'
                       : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -156,7 +171,7 @@ export const BackupView: React.FC<BackupViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setImportMode('replace')}
-                  className={`btn-tactile rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
+                  className={`btn-tactile min-h-[38px] sm:min-h-[32px] rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
                     importMode === 'replace'
                       ? 'bg-[var(--clay-soft)] text-[var(--clay-ink)]'
                       : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -179,7 +194,7 @@ export const BackupView: React.FC<BackupViewProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="btn-tactile inline-flex items-center gap-2 rounded-xl border border-[var(--sand-border)] bg-[var(--sand-soft)] px-5 py-2.5 text-sm font-medium text-[var(--sand-ink)] hover:bg-[var(--sand-soft-hover)] whitespace-nowrap"
+                className="btn-tactile inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[var(--sand-border)] bg-[var(--sand-soft)] px-5 py-2.5 text-sm font-medium text-[var(--sand-ink)] hover:bg-[var(--sand-soft-hover)] whitespace-nowrap"
               >
                 <Upload className="h-4 w-4 text-[var(--sand)]" />
                 Import JSON
@@ -198,8 +213,49 @@ export const BackupView: React.FC<BackupViewProps> = ({
         )}
       </section>
 
+      {/* Install as Mobile / Home Screen App (hidden when already installed) */}
+      {!isInstalled && (
+        <section className="glass-panel rounded-2xl px-5 py-5 sm:px-6 space-y-3">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 className="text-sm font-medium text-[var(--ink-display)]">
+                Add to Home Screen
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                Install Vajeh as a standalone web app on your phone or desktop for distraction-free study.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleInstallClick}
+              className="btn-tactile inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[var(--sage-border)] bg-[var(--sage-soft)] px-4 py-2 text-xs font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)] whitespace-nowrap shrink-0"
+            >
+              <Smartphone className="h-4 w-4 text-[var(--sage)]" />
+              <span>{isInstallable ? 'Install App' : 'How to Install'}</span>
+            </button>
+          </div>
+
+          {showIOSGuide && !isInstallable && (
+            <div className="border-t border-[var(--divider)] pt-3 text-xs leading-relaxed text-[var(--ink-secondary)] space-y-1 animate-view-fade">
+              {isIOS ? (
+                <>
+                  <p>1. Tap the Share button in Safari&apos;s toolbar.</p>
+                  <p>2. Scroll down and tap Add to Home Screen, then tap Add.</p>
+                </>
+              ) : (
+                <>
+                  <p>1. Open your browser menu (three dots or Share icon).</p>
+                  <p>2. Select Add to Home Screen or Install App to launch Vajeh in full-screen standalone mode.</p>
+                </>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
       {/* Starter Deck Utility */}
-      <section className="glass-panel rounded-2xl px-6 py-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <section className="glass-panel rounded-2xl px-5 py-5 sm:px-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h3 className="text-sm font-medium text-[var(--ink-display)]">
             Starter Vocabulary Deck
@@ -218,14 +274,14 @@ export const BackupView: React.FC<BackupViewProps> = ({
                   onRestoreStarterDeck();
                   setConfirmResetStarter(false);
                 }}
-                className="btn-tactile rounded-xl border border-[var(--sage-border)] bg-[var(--sage-soft)] px-3.5 py-2 font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)]"
+                className="btn-tactile min-h-[42px] flex-1 sm:flex-none rounded-xl border border-[var(--sage-border)] bg-[var(--sage-soft)] px-3.5 py-2 font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)]"
               >
                 Confirm Merge
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmResetStarter(false)}
-                className="rounded-xl px-3 py-2 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors"
+                className="min-h-[42px] rounded-xl px-3 py-2 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors"
               >
                 Cancel
               </button>
@@ -234,7 +290,7 @@ export const BackupView: React.FC<BackupViewProps> = ({
             <button
               type="button"
               onClick={() => setConfirmResetStarter(true)}
-              className="btn-tactile inline-flex items-center gap-2 rounded-xl border border-[var(--divider-strong)] bg-[var(--subtle-bg)] px-4 py-2 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--subtle-bg-hover)] whitespace-nowrap"
+              className="btn-tactile inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[var(--divider-strong)] bg-[var(--subtle-bg)] px-4 py-2 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--subtle-bg-hover)] whitespace-nowrap"
             >
               <RotateCcw className="h-3.5 w-3.5 text-[var(--ink-secondary)]" />
               Load Sample Words

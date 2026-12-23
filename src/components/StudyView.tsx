@@ -15,6 +15,7 @@ import {
   getMasteryStatus,
   isDueToday,
 } from '../lib/sm2';
+import { playCardFlipSound, playDailyCompleteChime } from '../lib/sounds';
 import { speakEnglishWord } from '../lib/storage';
 import type { ReviewRating, VocabEntry } from '../types/vocab';
 
@@ -22,6 +23,7 @@ interface StudyViewProps {
   entries: VocabEntry[];
   reviewedTodayCount: number;
   isModalOpen: boolean;
+  soundEnabled: boolean;
   onRateEntry: (entryId: string, rating: ReviewRating, practiceOnly: boolean) => void;
   onEditEntry: (entry: VocabEntry) => void;
   onOpenAddModal: () => void;
@@ -110,6 +112,7 @@ export const StudyView: React.FC<StudyViewProps> = ({
   entries,
   reviewedTodayCount,
   isModalOpen,
+  soundEnabled,
   onRateEntry,
   onEditEntry,
   onOpenAddModal,
@@ -175,8 +178,9 @@ export const StudyView: React.FC<StudyViewProps> = ({
 
   const handleFlip = useCallback(() => {
     if (!currentEntry || exitingRating) return;
+    playCardFlipSound(soundEnabled);
     setIsFlipped((prev) => !prev);
-  }, [currentEntry, exitingRating]);
+  }, [currentEntry, exitingRating, soundEnabled]);
 
   const handleRate = useCallback(
     (rating: ReviewRating) => {
@@ -214,6 +218,7 @@ export const StudyView: React.FC<StudyViewProps> = ({
         setCardRenderKey((k) => k + 1);
         if (willComplete) {
           setCelebrationKey((k) => k + 1);
+          playDailyCompleteChime(soundEnabled);
         }
       }, 210);
     },
@@ -225,6 +230,7 @@ export const StudyView: React.FC<StudyViewProps> = ({
       practiceMode,
       outcomePreviews,
       queueIds.length,
+      soundEnabled,
     ]
   );
 
@@ -309,8 +315,8 @@ export const StudyView: React.FC<StudyViewProps> = ({
   // Empty deck state
   if (entries.length === 0) {
     return (
-      <div className="mx-auto max-w-2xl py-10 animate-view-fade">
-        <div className="solid-elevated-card rounded-3xl px-8 py-14 text-center">
+      <div className="mx-auto max-w-2xl py-6 sm:py-10 animate-view-fade">
+        <div className="solid-elevated-card rounded-3xl px-6 py-12 sm:px-8 sm:py-14 text-center">
           <h2 className="font-display text-2xl font-medium tracking-tight text-[var(--ink-display)] text-balance">
             Your lexicon is empty
           </h2>
@@ -321,7 +327,7 @@ export const StudyView: React.FC<StudyViewProps> = ({
             <button
               type="button"
               onClick={onOpenAddModal}
-              className="btn-tactile inline-flex items-center gap-2 rounded-xl border border-[var(--sage-border)] bg-[var(--sage-soft)] px-5 py-2.5 text-sm font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)] whitespace-nowrap shrink-0"
+              className="btn-tactile inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--sage-border)] bg-[var(--sage-soft)] px-5 py-2.5 text-sm font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)] whitespace-nowrap shrink-0"
             >
               <Plus className="h-4 w-4 text-[var(--sage)]" />
               Add First Word
@@ -335,10 +341,10 @@ export const StudyView: React.FC<StudyViewProps> = ({
   // Caught up state with subtle celebration confetti & glowing shimmer
   if (!currentEntry) {
     return (
-      <div className="mx-auto max-w-2xl py-8 animate-view-fade">
+      <div className="mx-auto max-w-2xl py-4 sm:py-8 animate-view-fade">
         <div
           key={celebrationKey}
-          className="solid-elevated-card relative overflow-hidden rounded-3xl px-8 py-14 text-center"
+          className="solid-elevated-card relative overflow-hidden rounded-3xl px-6 py-11 sm:px-8 sm:py-14 text-center"
         >
           {/* Minimal Floating Confetti Motes */}
           <div
@@ -365,7 +371,7 @@ export const StudyView: React.FC<StudyViewProps> = ({
           </div>
 
           {/* Glowing Check Badge */}
-          <div className="relative mx-auto mb-6 flex h-14 w-14 items-center justify-center">
+          <div className="relative mx-auto mb-5 sm:mb-6 flex h-14 w-14 items-center justify-center">
             <span
               aria-hidden="true"
               className="animate-completion-halo absolute inset-0 rounded-2xl blur-xl"
@@ -388,11 +394,11 @@ export const StudyView: React.FC<StudyViewProps> = ({
                 : 'No words are scheduled for review today. You can practice your full deck anytime or add new vocabulary.'}
           </p>
 
-          <div className="relative mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="relative mt-7 sm:mt-8 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3">
             <button
               type="button"
               onClick={handleStartPractice}
-              className="btn-tactile inline-flex items-center gap-2 rounded-xl border border-[var(--sage-border)] bg-[var(--sage-soft)] px-5 py-2.5 text-sm font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)] whitespace-nowrap shrink-0"
+              className="btn-tactile inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[var(--sage-border)] bg-[var(--sage-soft)] px-5 py-2.5 text-sm font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)] whitespace-nowrap shrink-0"
             >
               <RotateCcw className="h-4 w-4 text-[var(--sage)]" />
               Practice All ({entries.length})
@@ -401,7 +407,7 @@ export const StudyView: React.FC<StudyViewProps> = ({
             <button
               type="button"
               onClick={onNavigateLibrary}
-              className="btn-tactile inline-flex items-center gap-2 rounded-xl border border-[var(--divider-strong)] bg-[var(--subtle-bg)] px-5 py-2.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--subtle-bg-hover)] whitespace-nowrap shrink-0"
+              className="btn-tactile inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[var(--divider-strong)] bg-[var(--subtle-bg)] px-5 py-2.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--subtle-bg-hover)] whitespace-nowrap shrink-0"
             >
               <BookOpen className="h-4 w-4 text-[var(--ink-secondary)]" />
               Browse Vocabulary
@@ -410,7 +416,7 @@ export const StudyView: React.FC<StudyViewProps> = ({
             <button
               type="button"
               onClick={onOpenAddModal}
-              className="btn-tactile inline-flex items-center gap-2 rounded-xl border border-[var(--divider-strong)] bg-[var(--subtle-bg)] px-5 py-2.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--subtle-bg-hover)] whitespace-nowrap shrink-0"
+              className="btn-tactile inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[var(--divider-strong)] bg-[var(--subtle-bg)] px-5 py-2.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--subtle-bg-hover)] whitespace-nowrap shrink-0"
             >
               <Plus className="h-4 w-4 text-[var(--sand)]" />
               Add Word
@@ -430,7 +436,7 @@ export const StudyView: React.FC<StudyViewProps> = ({
   return (
     <div className="mx-auto max-w-2xl animate-view-fade">
       {/* Subtle Session Context Row */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-4 px-1 text-xs text-[var(--ink-secondary)]">
+      <div className="mb-3 sm:mb-4 flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-[var(--ink-secondary)]">
         <div className="flex items-center gap-2">
           <span className={practiceMode ? 'text-[var(--sand)] font-medium' : 'text-[var(--sage)] font-medium'}>
             {practiceMode ? 'Practice mode' : 'Due queue'}
@@ -487,7 +493,7 @@ export const StudyView: React.FC<StudyViewProps> = ({
           }`}
         >
           <div
-            className={`card-inner min-h-[395px] sm:min-h-[435px] ${
+            className={`card-inner min-h-[340px] sm:min-h-[430px] ${
               isFlipped ? 'is-flipped' : ''
             }`}
           >
@@ -497,18 +503,18 @@ export const StudyView: React.FC<StudyViewProps> = ({
               role="button"
               tabIndex={isFlipped ? -1 : 0}
               aria-hidden={isFlipped}
-              aria-label={`Flashcard front for ${currentEntry.english}. Press Space or click to reveal Persian meaning.`}
+              aria-label={`Flashcard front for ${currentEntry.english}. Tap or press Space to reveal Persian meaning.`}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
                   handleFlip();
                 }
               }}
-              className={`card-face card-face-front flex flex-col justify-between rounded-3xl p-7 sm:p-10 text-left select-none ${pulseClass}`}
+              className={`card-face card-face-front flex flex-col justify-between rounded-3xl p-5 sm:p-10 text-left select-none ${pulseClass}`}
             >
-              {/* Card Header Metadata — Clean unboxed text */}
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-secondary)]">
+              {/* Card Header Metadata */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pt-2 sm:pt-1 text-xs text-[var(--ink-secondary)]">
                   <span className="capitalize font-medium text-[var(--sand)]">
                     {currentEntry.partOfSpeech}
                   </span>
@@ -517,14 +523,14 @@ export const StudyView: React.FC<StudyViewProps> = ({
                   {currentEntry.tags.length > 0 && (
                     <>
                       <span aria-hidden="true" className="text-[var(--divider-strong)]">·</span>
-                      <span className="text-[var(--ink-muted)]">
+                      <span className="text-[var(--ink-muted)] truncate max-w-[160px] sm:max-w-none">
                         {currentEntry.tags.join(' / ')}
                       </span>
                     </>
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
                     tabIndex={isFlipped ? -1 : 0}
@@ -534,9 +540,9 @@ export const StudyView: React.FC<StudyViewProps> = ({
                     }}
                     aria-label={`Pronounce ${currentEntry.english}`}
                     title="Listen (P)"
-                    className="btn-tactile flex h-9 w-9 items-center justify-center rounded-xl text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]"
+                    className="btn-tactile flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-xl text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]"
                   >
-                    <Volume2 className="h-4 w-4" />
+                    <Volume2 className="h-[18px] w-[18px] sm:h-4 sm:w-4" />
                   </button>
                   <button
                     type="button"
@@ -547,18 +553,18 @@ export const StudyView: React.FC<StudyViewProps> = ({
                     }}
                     aria-label={`Edit ${currentEntry.english}`}
                     title="Edit word"
-                    className="btn-tactile flex h-9 w-9 items-center justify-center rounded-xl text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]"
+                    className="btn-tactile flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-xl text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]"
                   >
-                    <Pencil className="h-4 w-4" />
+                    <Pencil className="h-[18px] w-[18px] sm:h-4 sm:w-4" />
                   </button>
                 </div>
               </div>
 
               {/* Front Focal Word */}
-              <div className="my-auto py-8 text-center">
+              <div className="my-auto py-6 sm:py-8 px-1 text-center">
                 <h2
                   dir="ltr"
-                  className="font-display text-4xl sm:text-5xl font-medium tracking-tight text-[var(--ink-display)] text-balance"
+                  className="font-display text-3xl sm:text-5xl font-medium tracking-tight text-[var(--ink-display)] break-words text-balance"
                 >
                   {currentEntry.english}
                 </h2>
@@ -566,7 +572,7 @@ export const StudyView: React.FC<StudyViewProps> = ({
                 {currentEntry.ipa && (
                   <p
                     dir="ltr"
-                    className="mt-4 font-mono text-sm sm:text-base text-[var(--sage)] tracking-wide"
+                    className="mt-3 sm:mt-4 font-mono text-sm sm:text-base text-[var(--sage)] tracking-wide break-words"
                   >
                     {currentEntry.ipa}
                   </p>
@@ -574,8 +580,9 @@ export const StudyView: React.FC<StudyViewProps> = ({
               </div>
 
               {/* Subtle Front Footer */}
-              <div className="flex items-center justify-center border-t border-[var(--divider)] pt-4 text-xs text-[var(--ink-muted)]">
-                <span>Tap card or press Space to reveal meaning</span>
+              <div className="flex items-center justify-center border-t border-[var(--divider)] pt-3.5 sm:pt-4 text-xs text-[var(--ink-muted)]">
+                <span className="sm:hidden">Tap card to reveal meaning</span>
+                <span className="hidden sm:inline">Tap card or press Space to reveal meaning</span>
               </div>
             </div>
 
@@ -592,15 +599,15 @@ export const StudyView: React.FC<StudyViewProps> = ({
                   handleFlip();
                 }
               }}
-              className={`card-face card-face-back flex flex-col justify-between rounded-3xl p-7 sm:p-10 text-left ${pulseClass}`}
+              className={`card-face card-face-back flex flex-col justify-between rounded-3xl p-5 sm:p-10 text-left select-none ${pulseClass}`}
             >
               {/* Compact English reference at top */}
-              <div className="flex items-start justify-between gap-4 border-b border-[var(--divider)] pb-4">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <div className="flex items-start justify-between gap-3 border-b border-[var(--divider)] pb-3.5 sm:pb-4">
+                <div className="min-w-0 pt-1">
+                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                     <span
                       dir="ltr"
-                      className="font-display text-xl sm:text-2xl font-medium text-[var(--ink-display)]"
+                      className="font-display text-lg sm:text-2xl font-medium text-[var(--ink-display)] break-words"
                     >
                       {currentEntry.english}
                     </span>
@@ -610,20 +617,22 @@ export const StudyView: React.FC<StudyViewProps> = ({
                       </span>
                     )}
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--ink-muted)]">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--ink-muted)]">
                     <span className="capitalize font-medium text-[var(--sand)]">
                       {currentEntry.partOfSpeech}
                     </span>
                     {currentEntry.tags.length > 0 && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span>{currentEntry.tags.join(' / ')}</span>
+                        <span className="truncate max-w-[180px] sm:max-w-none">
+                          {currentEntry.tags.join(' / ')}
+                        </span>
                       </>
                     )}
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
                     tabIndex={isFlipped ? 0 : -1}
@@ -633,9 +642,9 @@ export const StudyView: React.FC<StudyViewProps> = ({
                     }}
                     aria-label={`Pronounce ${currentEntry.english}`}
                     title="Listen (P)"
-                    className="btn-tactile flex h-9 w-9 items-center justify-center rounded-xl text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]"
+                    className="btn-tactile flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-xl text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]"
                   >
-                    <Volume2 className="h-4 w-4" />
+                    <Volume2 className="h-[18px] w-[18px] sm:h-4 sm:w-4" />
                   </button>
                   <button
                     type="button"
@@ -646,19 +655,19 @@ export const StudyView: React.FC<StudyViewProps> = ({
                     }}
                     aria-label={`Edit ${currentEntry.english}`}
                     title="Edit word"
-                    className="btn-tactile flex h-9 w-9 items-center justify-center rounded-xl text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]"
+                    className="btn-tactile flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-xl text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]"
                   >
-                    <Pencil className="h-4 w-4" />
+                    <Pencil className="h-[18px] w-[18px] sm:h-4 sm:w-4" />
                   </button>
                 </div>
               </div>
 
-              {/* Persian Meaning Centerpiece */}
-              <div className="my-auto py-6">
+              {/* Persian Meaning Centerpiece (scroll-safe on very short screens) */}
+              <div className="my-auto max-h-[210px] sm:max-h-none overflow-y-auto overscroll-contain py-4 sm:py-6">
                 <p
                   dir="rtl"
                   lang="fa"
-                  className="persian-text text-right text-2xl sm:text-3xl font-medium text-[var(--ink-persian)]"
+                  className="persian-text text-right text-xl sm:text-3xl font-medium text-[var(--ink-persian)] break-words"
                 >
                   {currentEntry.persian}
                 </p>
@@ -666,7 +675,7 @@ export const StudyView: React.FC<StudyViewProps> = ({
                 {currentEntry.example && (
                   <p
                     dir="ltr"
-                    className="mt-6 border-t border-[var(--divider)] pt-5 text-sm sm:text-[15px] leading-relaxed text-[var(--ink-secondary)]"
+                    className="mt-4 sm:mt-6 border-t border-[var(--divider)] pt-4 sm:pt-5 text-sm sm:text-[15px] leading-relaxed text-[var(--ink-secondary)] break-words"
                   >
                     “{currentEntry.example}”
                   </p>
@@ -674,8 +683,8 @@ export const StudyView: React.FC<StudyViewProps> = ({
               </div>
 
               {/* Quiet SM-2 State Footer */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--divider)] pt-4 text-xs text-[var(--ink-muted)] tabular-nums">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--divider)] pt-3.5 sm:pt-4 text-xs text-[var(--ink-muted)] tabular-nums">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span>
                     Interval{' '}
                     <span className="font-mono text-[var(--ink-secondary)]">
@@ -699,38 +708,40 @@ export const StudyView: React.FC<StudyViewProps> = ({
                     </span>
                   </span>
                 </div>
-                <span>Tap to flip back</span>
+                <span className="hidden sm:inline">Tap to flip back</span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Action Controls Below Card */}
-      <div className="mt-6">
+      {/* Thumb-Friendly Action Controls Below Card (>= 52px tall) */}
+      <div className="mt-4 sm:mt-6">
         {!isFlipped ? (
           <button
             type="button"
             onClick={handleFlip}
-            className="btn-tactile glass-panel flex w-full items-center justify-center gap-3 rounded-2xl border-[var(--sage-border)] bg-[var(--sage-soft)] px-6 py-4 text-sm font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)]"
+            className="btn-tactile glass-panel flex min-h-[52px] w-full items-center justify-center gap-3 rounded-2xl border-[var(--sage-border)] bg-[var(--sage-soft)] px-6 py-3.5 text-sm font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)]"
           >
             <span>Show Meaning</span>
-            <span className="font-mono text-xs text-[var(--ink-secondary)]">Space</span>
+            <span className="hidden sm:inline font-mono text-xs text-[var(--ink-secondary)]">
+              Space
+            </span>
           </button>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 animate-view-fade">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-4 animate-view-fade">
             {RATINGS.map((item) => (
               <button
                 key={item.key}
                 type="button"
                 disabled={exitingRating !== null}
                 onClick={() => handleRate(item.key)}
-                className={`btn-tactile glass-panel flex flex-col items-center justify-center gap-1 rounded-2xl px-4 py-3.5 text-center disabled:opacity-60 ${
+                className={`btn-tactile glass-panel flex min-h-[58px] sm:min-h-[60px] flex-col items-center justify-center gap-1 rounded-2xl px-3 py-3 text-center disabled:opacity-60 ${
                   item.defaultBg ?? ''
                 } ${item.defaultBorder ?? ''} ${item.hoverBg} ${item.hoverBorder}`}
               >
                 <div className="flex items-center gap-1.5">
-                  <span className="font-mono text-[11px] text-[var(--ink-muted)]">
+                  <span className="hidden sm:inline font-mono text-[11px] text-[var(--ink-muted)]">
                     {item.shortcut}
                   </span>
                   <span className={`text-sm font-medium ${item.textColor}`}>

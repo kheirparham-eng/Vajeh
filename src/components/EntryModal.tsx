@@ -55,7 +55,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
 
     const timer = window.setTimeout(() => {
       englishInputRef.current?.focus();
-    }, 40);
+    }, 60);
     return () => window.clearTimeout(timer);
   }, [isOpen, editingEntry]);
 
@@ -139,7 +139,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
 
   return (
     <div
-      className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center px-4 py-6 backdrop-blur-md"
+      className="animate-backdrop-in fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:px-4 sm:py-6 backdrop-blur-md"
       style={{ backgroundColor: 'var(--modal-backdrop)' }}
       onClick={onClose}
     >
@@ -148,12 +148,18 @@ export const EntryModal: React.FC<EntryModalProps> = ({
         aria-modal="true"
         aria-labelledby="entry-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="animate-modal-in modal-surface max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl p-6 sm:p-8"
+        className="animate-modal-in modal-surface max-h-[92dvh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-t-3xl sm:rounded-3xl px-5 pt-3 pb-6 sm:p-8 pb-safe"
       >
-        <div className="flex items-center justify-between gap-4 border-b border-[var(--divider)] pb-4">
+        {/* Subtle Mobile Sheet Drag Handle */}
+        <div
+          aria-hidden="true"
+          className="mx-auto mb-3 h-1 w-10 rounded-full bg-[var(--divider-strong)] sm:hidden"
+        />
+
+        <div className="flex items-center justify-between gap-4 border-b border-[var(--divider)] pb-3.5 sm:pb-4">
           <h2
             id="entry-modal-title"
-            className="font-display text-xl font-medium text-[var(--ink-display)]"
+            className="font-display text-lg sm:text-xl font-medium text-[var(--ink-display)]"
           >
             {editingEntry ? 'Edit Vocabulary Entry' : 'Add New Word'}
           </h2>
@@ -161,13 +167,13 @@ export const EntryModal: React.FC<EntryModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="btn-tactile flex h-9 w-9 items-center justify-center rounded-xl text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]"
+            className="btn-tactile flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-xl text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5 sm:h-4 sm:w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-5">
+        <form onSubmit={handleSubmit} className="mt-4 sm:mt-5 space-y-4 sm:space-y-5">
           {error && (
             <div
               role="alert"
@@ -196,7 +202,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
                 if (error) setError(null);
               }}
               placeholder="e.g. ephemeral, cut corners"
-              className="glass-input w-full rounded-xl px-4 py-2.5 text-base"
+              className="glass-input min-h-[44px] w-full rounded-xl px-4 py-2.5 text-base"
             />
           </div>
 
@@ -219,7 +225,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
                 if (error) setError(null);
               }}
               placeholder="مثلاً: گذرا، ناپایدار، زودگذر"
-              className="glass-input persian-text w-full rounded-xl px-4 py-2.5 text-right text-base"
+              className="glass-input persian-text min-h-[44px] w-full rounded-xl px-4 py-2.5 text-right text-base"
             />
           </div>
 
@@ -236,7 +242,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
                 id="field-pos"
                 value={partOfSpeech}
                 onChange={(e) => setPartOfSpeech(e.target.value as PartOfSpeech)}
-                className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm"
+                className="glass-input min-h-[44px] w-full rounded-xl px-3.5 py-2.5 text-base sm:text-sm"
               >
                 {PARTS_OF_SPEECH.map((pos) => (
                   <option key={pos.value} value={pos.value}>
@@ -261,7 +267,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
                 value={ipa}
                 onChange={(e) => setIpa(e.target.value)}
                 placeholder="/ɪˈfem.ər.əl/"
-                className="glass-input w-full rounded-xl px-4 py-2.5 font-mono text-sm"
+                className="glass-input min-h-[44px] w-full rounded-xl px-4 py-2.5 font-mono text-base sm:text-sm"
               />
             </div>
           </div>
@@ -282,7 +288,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
               value={example}
               onChange={(e) => setExample(e.target.value)}
               placeholder="Write a short sentence showing how the word is naturally used."
-              className="glass-input w-full resize-none rounded-xl px-4 py-2.5 text-sm leading-relaxed"
+              className="glass-input w-full resize-none rounded-xl px-4 py-2.5 text-base sm:text-sm leading-relaxed"
             />
           </div>
 
@@ -314,7 +320,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
                 if (tagDraft.trim()) commitTagDraft(tagDraft);
               }}
               placeholder="e.g. academic, daily, literature"
-              className="glass-input w-full rounded-xl px-4 py-2.5 text-sm"
+              className="glass-input min-h-[44px] w-full rounded-xl px-4 py-2.5 text-base sm:text-sm"
             />
 
             {tags.length > 0 && (
@@ -324,10 +330,10 @@ export const EntryModal: React.FC<EntryModalProps> = ({
                     key={tag}
                     type="button"
                     onClick={() => setTags((prev) => prev.filter((t) => t !== tag))}
-                    className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border border-[var(--sage-border)] bg-[var(--sage-soft)] px-2.5 py-1 text-xs font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)]"
+                    className="btn-tactile inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--sage-border)] bg-[var(--sage-soft)] px-2.5 py-1 text-xs font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)]"
                   >
                     <span>{tag}</span>
-                    <X className="h-3 w-3 text-[var(--sage)]" />
+                    <X className="h-3.5 w-3.5 text-[var(--sage)]" />
                   </button>
                 ))}
               </div>
@@ -341,7 +347,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
                     key={tag}
                     type="button"
                     onClick={() => toggleSuggestedTag(tag)}
-                    className="btn-tactile rounded-lg px-2 py-0.5 text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]"
+                    className="btn-tactile min-h-[32px] rounded-lg px-2.5 py-1 text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]"
                   >
                     + {tag}
                   </button>
@@ -351,17 +357,17 @@ export const EntryModal: React.FC<EntryModalProps> = ({
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 border-t border-[var(--divider)] pt-5">
+          <div className="flex items-center justify-end gap-3 border-t border-[var(--divider)] pt-4 sm:pt-5">
             <button
               type="button"
               onClick={onClose}
-              className="btn-tactile rounded-xl px-4 py-2.5 text-sm font-medium text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]"
+              className="btn-tactile min-h-[46px] flex-1 sm:flex-none rounded-xl px-4 py-2.5 text-sm font-medium text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="btn-tactile rounded-xl border border-[var(--sage-border)] bg-[var(--sage-soft)] px-5 py-2.5 text-sm font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)]"
+              className="btn-tactile min-h-[46px] flex-1 sm:flex-none rounded-xl border border-[var(--sage-border)] bg-[var(--sage-soft)] px-5 py-2.5 text-sm font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)]"
             >
               {editingEntry ? 'Save Changes' : 'Add Word'}
             </button>
