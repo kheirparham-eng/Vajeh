@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Archive,
   BookOpen,
   Download,
   Layers,
   Moon,
   Plus,
+  Settings,
   Sun,
   Upload,
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { BackupView } from './components/BackupView';
 import { DailyProgressBar } from './components/DailyProgressBar';
 import { EntryModal } from './components/EntryModal';
+import { SettingsView } from './components/SettingsView';
 import { StudyView } from './components/StudyView';
 import { VocabularyLibrary } from './components/VocabularyLibrary';
 import { createStarterDeck } from './data/starterDeck';
@@ -34,19 +34,24 @@ import {
   createEntryFromForm,
   loadDailyStats,
   loadEntries,
+  loadReviewHistory,
+  loadShufflePreference,
   normalizeTags,
   parseImportJson,
   saveDailyStats,
   saveEntries,
+  saveReviewHistory,
+  saveShufflePreference,
 } from './lib/storage';
 import type {
+  DailyHistoryPoint,
   DailyStats,
   ReviewRating,
   VocabEntry,
   VocabFormInput,
 } from './types/vocab';
 
-type ActiveTab = 'study' | 'vocabulary' | 'backup';
+type ActiveTab = 'study' | 'vocabulary' | 'settings';
 type ThemeMode = 'dark' | 'light';
 
 const THEME_STORAGE_KEY = 'vajeh_theme_v1';
@@ -74,9 +79,15 @@ export default function App() {
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() =>
     loadSoundPreference()
   );
+  const [shuffleEnabled, setShuffleEnabled] = useState<boolean>(() =>
+    loadShufflePreference()
+  );
   const [entries, setEntries] = useState<VocabEntry[]>(() => loadEntries());
   const [dailyStats, setDailyStats] = useState<DailyStats>(() =>
     loadDailyStats()
+  );
+  const [reviewHistory, setReviewHistory] = useState<DailyHistoryPoint[]>(() =>
+    loadReviewHistory(loadEntries())
   );
   const [activeTab, setActiveTab] = useState<ActiveTab>('study');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -104,10 +115,14 @@ export default function App() {
     }
   }, [theme]);
 
-  // Persist sound mute preference
+  // Persist sound & shuffle preferences
   useEffect(() => {
     saveSoundPreference(soundEnabled);
   }, [soundEnabled]);
+
+  useEffect(() => {
+    saveShufflePreference(shuffleEnabled);
+  }, [shuffleEnabled]);
 
   // Unlock Web Audio API cleanly on first user interaction (tap / click / keypress)
   useEffect(() => {
@@ -132,6 +147,10 @@ export default function App() {
   useEffect(() => {
     saveDailyStats(dailyStats);
   }, [dailyStats]);
+
+  useEffect(() => {
+    saveReviewHistory(reviewHistory);
+  }, [reviewHistory]);
 
   const showToast = useCallback(
     (text: string, tone: 'sage' | 'sand' | 'clay' = 'sage') => {
@@ -176,6 +195,31 @@ export default function App() {
     };
   }, [entries, todayStr]);
 
+  const reviewedTodayCount =
+    dailyStats.date === todayStr ? dailyStats.reviewedCount : 0;
+
+  // Keep today's analytics point continuously synced with live reviews and mastery
+  useEffect(() => {
+    setReviewHistory((prev) => {
+      const existing = prev.find((p) => p.date === todayStr);
+      if (
+        existing &&
+        existing.reviewed === reviewedTodayCount &&
+        existing.mastered === masteredCount
+      ) {
+        return prev;
+      }
+      const next = prev.filter((p) => p.date !== todayStr);
+      next.push({
+        date: todayStr,
+        reviewed: reviewedTodayCount,
+        mastered: masteredCount,
+      });
+      next.sort((a, b) => a.date.localeCompare(b.date));
+      return next.slice(-90);
+    });
+  }, [todayStr, reviewedTodayCount, masteredCount]);
+
   const handleToggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
@@ -189,6 +233,10 @@ export default function App() {
       }
       return next;
     });
+  };
+
+  const handleToggleShuffle = () => {
+    setShuffleEnabled((prev) => !prev);
   };
 
   const handleOpenAddModal = () => {
@@ -297,10 +345,14 @@ export default function App() {
 
   const handleImportEntries = (
     imported: VocabEntry[],
-    mode: 'merge' | 'replace'
+    mode: 'merge' | 'replace',
+    importedHistory?: DailyHistoryPoint[]
   ) => {
     if (mode === 'replace') {
       setEntries(imported);
+      if (importedHistory && importedHistory.length > 0) {
+        setReviewHistory(importedHistory);
+      }
       return;
     }
 
@@ -327,6 +379,28 @@ export default function App() {
 
       return Array.from(byId.values());
     });
+
+    if (importedHistory && importedHistory.length > 0) {
+      setReviewHistory((prev) => {
+        const merged = new Map<string, DailyHistoryPoint>();
+        for (const pt of prev) merged.set(pt.date, pt);
+        for (const pt of importedHistory) {
+          const existing = merged.get(pt.date);
+          if (!existing) {
+            merged.set(pt.date, pt);
+          } else {
+            merged.set(pt.date, {
+              date: pt.date,
+              reviewed: Math.max(existing.reviewed, pt.reviewed),
+              mastered: Math.max(existing.mastered, pt.mastered),
+            });
+          }
+        }
+        return Array.from(merged.values())
+          .sort((a, b) => a.date.localeCompare(b.date))
+          .slice(-90);
+      });
+    }
   };
 
   const handleRestoreStarterDeck = () => {
@@ -336,7 +410,7 @@ export default function App() {
   };
 
   const handleQuickExport = () => {
-    const payload = buildExportPayload(entries, dailyStats);
+    const payload = buildExportPayload(entries, dailyStats, reviewHistory);
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: 'application/json;charset=utf-8',
     });
@@ -357,8 +431,9 @@ export default function App() {
     if (!file) return;
     try {
       const text = await file.text();
-      const { entries: imported } = parseImportJson(text);
-      handleImportEntries(imported, 'merge');
+      const { entries: imported, reviewHistory: importedHistory } =
+        parseImportJson(text);
+      handleImportEntries(imported, 'merge', importedHistory);
       showToast(`Imported ${imported.length} words into your deck.`, 'sage');
     } catch (err) {
       showToast(
@@ -371,7 +446,7 @@ export default function App() {
   const navItems: { id: ActiveTab; label: string }[] = [
     { id: 'study', label: 'Study' },
     { id: 'vocabulary', label: 'Vocabulary' },
-    { id: 'backup', label: 'Backup' },
+    { id: 'settings', label: 'Settings' },
   ];
 
   return (
@@ -470,9 +545,7 @@ export default function App() {
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-5 pb-24 sm:px-8 sm:pt-8 md:pb-10 px-safe space-y-5 sm:space-y-8">
         <DailyProgressBar
           dueTodayCount={dueTodayCount}
-          reviewedTodayCount={
-            dailyStats.date === todayStr ? dailyStats.reviewedCount : 0
-          }
+          reviewedTodayCount={reviewedTodayCount}
           masteredCount={masteredCount}
           totalCount={entries.length}
         />
@@ -480,11 +553,11 @@ export default function App() {
         {activeTab === 'study' && (
           <StudyView
             entries={entries}
-            reviewedTodayCount={
-              dailyStats.date === todayStr ? dailyStats.reviewedCount : 0
-            }
+            reviewedTodayCount={reviewedTodayCount}
             isModalOpen={isModalOpen}
             soundEnabled={soundEnabled}
+            shuffleEnabled={shuffleEnabled}
+            onToggleShuffle={handleToggleShuffle}
             onRateEntry={handleRateEntry}
             onEditEntry={handleEditEntry}
             onOpenAddModal={handleOpenAddModal}
@@ -502,10 +575,19 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'backup' && (
-          <BackupView
+        {activeTab === 'settings' && (
+          <SettingsView
             entries={entries}
             dailyStats={dailyStats}
+            reviewHistory={reviewHistory}
+            reviewedTodayCount={reviewedTodayCount}
+            masteredCount={masteredCount}
+            theme={theme}
+            soundEnabled={soundEnabled}
+            shuffleEnabled={shuffleEnabled}
+            onToggleTheme={handleToggleTheme}
+            onToggleSound={handleToggleSound}
+            onToggleShuffle={handleToggleShuffle}
             onImportEntries={handleImportEntries}
             onRestoreStarterDeck={handleRestoreStarterDeck}
             onNotify={showToast}
@@ -592,16 +674,16 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => setActiveTab('backup')}
-            aria-current={activeTab === 'backup' ? 'page' : undefined}
+            onClick={() => setActiveTab('settings')}
+            aria-current={activeTab === 'settings' ? 'page' : undefined}
             className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl transition-colors ${
-              activeTab === 'backup'
+              activeTab === 'settings'
                 ? 'text-[var(--sage)]'
                 : 'text-[var(--ink-secondary)]'
             }`}
           >
-            <Archive className="h-5 w-5" />
-            <span className="text-[11px] font-medium leading-none">Backup</span>
+            <Settings className="h-5 w-5" />
+            <span className="text-[11px] font-medium leading-none">Settings</span>
           </button>
 
           <button

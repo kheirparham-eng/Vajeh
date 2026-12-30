@@ -5,6 +5,7 @@ import {
   Pencil,
   Plus,
   RotateCcw,
+  Shuffle,
   Volume2,
 } from 'lucide-react';
 import {
@@ -24,10 +25,25 @@ interface StudyViewProps {
   reviewedTodayCount: number;
   isModalOpen: boolean;
   soundEnabled: boolean;
+  shuffleEnabled: boolean;
+  onToggleShuffle: () => void;
   onRateEntry: (entryId: string, rating: ReviewRating, practiceOnly: boolean) => void;
   onEditEntry: (entry: VocabEntry) => void;
   onOpenAddModal: () => void;
   onNavigateLibrary: () => void;
+}
+
+function shuffleIds(ids: string[], avoidFirstId?: string): string[] {
+  const result = [...ids];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  if (avoidFirstId && result.length > 1 && result[0] === avoidFirstId) {
+    const swapIdx = 1 + Math.floor(Math.random() * (result.length - 1));
+    [result[0], result[swapIdx]] = [result[swapIdx], result[0]];
+  }
+  return result;
 }
 
 const RATINGS: {
@@ -113,6 +129,8 @@ export const StudyView: React.FC<StudyViewProps> = ({
   reviewedTodayCount,
   isModalOpen,
   soundEnabled,
+  shuffleEnabled,
+  onToggleShuffle,
   onRateEntry,
   onEditEntry,
   onOpenAddModal,
@@ -159,9 +177,48 @@ export const StudyView: React.FC<StudyViewProps> = ({
       const kept = prev.filter((id) => dueSet.has(id));
       const keptSet = new Set(kept);
       const newlyDue = dueEntries.map((e) => e.id).filter((id) => !keptSet.has(id));
-      return [...kept, ...newlyDue];
+      if (kept.length === 0 && shuffleEnabled) {
+        return shuffleIds(newlyDue);
+      }
+      const additions = shuffleEnabled ? shuffleIds(newlyDue) : newlyDue;
+      return [...kept, ...additions];
     });
-  }, [dueEntries, entryMap, practiceMode]);
+  }, [dueEntries, entryMap, practiceMode, shuffleEnabled]);
+
+  // Re-order active queue immediately when shuffle preference is toggled
+  const sortIdsByDueOrder = useCallback(
+    (ids: string[]) => {
+      return [...ids].sort((idA, idB) => {
+        const a = entryMap.get(idA);
+        const b = entryMap.get(idB);
+        if (!a || !b) return 0;
+        const diffA = diffDaysFromToday(a.nextReviewDate, todayStr);
+        const diffB = diffDaysFromToday(b.nextReviewDate, todayStr);
+        if (diffA !== diffB) return diffA - diffB;
+        return a.createdAt.localeCompare(b.createdAt);
+      });
+    },
+    [entryMap, todayStr]
+  );
+
+  const handleToggleOrder = () => {
+    if (exitingRating) return;
+    const nextShuffled = !shuffleEnabled;
+    onToggleShuffle();
+    setQueueIds((prev) => {
+      if (prev.length <= 1) return prev;
+      return nextShuffled ? shuffleIds(prev, prev[0]) : sortIdsByDueOrder(prev);
+    });
+    setIsFlipped(false);
+    setCardRenderKey((k) => k + 1);
+  };
+
+  const handleReshuffleNow = () => {
+    if (exitingRating || queueIds.length <= 1) return;
+    setQueueIds((prev) => shuffleIds(prev, prev[0]));
+    setIsFlipped(false);
+    setCardRenderKey((k) => k + 1);
+  };
 
   const currentEntry: VocabEntry | null =
     queueIds.length > 0 ? entryMap.get(queueIds[0]) ?? null : null;
@@ -243,12 +300,16 @@ export const StudyView: React.FC<StudyViewProps> = ({
     return () => window.clearTimeout(timer);
   }, [ratingFeedback]);
 
-  const handleStartPractice = () => {
+  const handleStartPractice = (forceRandom = false) => {
     const ordered = [...entries]
       .sort((a, b) => a.nextReviewDate.localeCompare(b.nextReviewDate))
       .map((e) => e.id);
+    const shouldShuffle = forceRandom || shuffleEnabled;
+    if (forceRandom && !shuffleEnabled) {
+      onToggleShuffle();
+    }
     setPracticeMode(true);
-    setQueueIds(ordered);
+    setQueueIds(shouldShuffle ? shuffleIds(ordered) : ordered);
     setIsFlipped(false);
     setCardRenderKey((k) => k + 1);
     setSessionReviewed(0);
@@ -257,7 +318,8 @@ export const StudyView: React.FC<StudyViewProps> = ({
   const handleExitPractice = () => {
     setPracticeMode(false);
     setIsFlipped(false);
-    setQueueIds(dueEntries.map((e) => e.id));
+    const dueIds = dueEntries.map((e) => e.id);
+    setQueueIds(shuffleEnabled ? shuffleIds(dueIds) : dueIds);
     setCardRenderKey((k) => k + 1);
   };
 
@@ -397,11 +459,20 @@ export const StudyView: React.FC<StudyViewProps> = ({
           <div className="relative mt-7 sm:mt-8 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3">
             <button
               type="button"
-              onClick={handleStartPractice}
+              onClick={() => handleStartPractice(true)}
               className="btn-tactile inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[var(--sage-border)] bg-[var(--sage-soft)] px-5 py-2.5 text-sm font-medium text-[var(--sage-ink)] hover:bg-[var(--sage-soft-hover)] whitespace-nowrap shrink-0"
             >
-              <RotateCcw className="h-4 w-4 text-[var(--sage)]" />
-              Practice All ({entries.length})
+              <Shuffle className="h-4 w-4 text-[var(--sage)]" />
+              Practice Random ({entries.length})
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleStartPractice(false)}
+              className="btn-tactile inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[var(--divider-strong)] bg-[var(--subtle-bg)] px-5 py-2.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--subtle-bg-hover)] whitespace-nowrap shrink-0"
+            >
+              <RotateCcw className="h-4 w-4 text-[var(--ink-secondary)]" />
+              Practice All
             </button>
 
             <button
@@ -411,15 +482,6 @@ export const StudyView: React.FC<StudyViewProps> = ({
             >
               <BookOpen className="h-4 w-4 text-[var(--ink-secondary)]" />
               Browse Vocabulary
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenAddModal}
-              className="btn-tactile inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[var(--divider-strong)] bg-[var(--subtle-bg)] px-5 py-2.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--subtle-bg-hover)] whitespace-nowrap shrink-0"
-            >
-              <Plus className="h-4 w-4 text-[var(--sand)]" />
-              Add Word
             </button>
           </div>
         </div>
@@ -435,9 +497,9 @@ export const StudyView: React.FC<StudyViewProps> = ({
 
   return (
     <div className="mx-auto max-w-2xl animate-view-fade">
-      {/* Subtle Session Context Row */}
-      <div className="mb-3 sm:mb-4 flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-[var(--ink-secondary)]">
-        <div className="flex items-center gap-2">
+      {/* Subtle Session Context Row + Random Order Controls */}
+      <div className="mb-3 sm:mb-4 flex flex-wrap items-center justify-between gap-2.5 px-1 text-xs text-[var(--ink-secondary)]">
+        <div className="flex flex-wrap items-center gap-2">
           <span className={practiceMode ? 'text-[var(--sand)] font-medium' : 'text-[var(--sage)] font-medium'}>
             {practiceMode ? 'Practice mode' : 'Due queue'}
           </span>
@@ -459,12 +521,38 @@ export const StudyView: React.FC<StudyViewProps> = ({
           )}
         </div>
 
-        <div className="hidden sm:flex items-center gap-3 text-[var(--ink-muted)]">
-          <span>Space to flip</span>
-          <span aria-hidden="true">·</span>
-          <span>1–4 to rate</span>
-          <span aria-hidden="true">·</span>
-          <span>P to listen</span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleToggleOrder}
+            aria-pressed={shuffleEnabled}
+            title={
+              shuffleEnabled
+                ? 'Studying in random order (click for due order)'
+                : 'Studying in due order (click for random order)'
+            }
+            className={`btn-tactile inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-medium whitespace-nowrap ${
+              shuffleEnabled
+                ? 'border-[var(--sage-border)] bg-[var(--sage-soft)] text-[var(--sage-ink)]'
+                : 'border-[var(--divider)] bg-[var(--subtle-bg)] text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)]'
+            }`}
+          >
+            <Shuffle className="h-3.5 w-3.5" />
+            <span>{shuffleEnabled ? 'Random' : 'Due order'}</span>
+          </button>
+
+          {shuffleEnabled && queueIds.length > 1 && (
+            <button
+              type="button"
+              onClick={handleReshuffleNow}
+              title="Shuffle remaining cards again"
+              aria-label="Shuffle remaining cards again"
+              className="btn-tactile inline-flex min-h-[34px] items-center gap-1 rounded-xl border border-[var(--divider)] bg-[var(--subtle-bg)] px-2.5 py-1 text-xs text-[var(--ink-secondary)] hover:bg-[var(--subtle-bg-hover)] hover:text-[var(--ink-primary)] whitespace-nowrap"
+            >
+              <RotateCcw className="h-3 w-3" />
+              <span className="hidden sm:inline">Reshuffle</span>
+            </button>
+          )}
         </div>
       </div>
 

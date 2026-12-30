@@ -50,11 +50,18 @@ export interface DailyStats {
   goodOrEasyCount: number;
 }
 
+export interface DailyHistoryPoint {
+  date: string; // YYYY-MM-DD local date
+  reviewed: number;
+  mastered: number;
+}
+
 export interface VocabBackupPayload {
   version: 1;
   exportedAt: string;
   entries: VocabEntry[];
   dailyStats?: DailyStats;
+  reviewHistory?: DailyHistoryPoint[];
 }
 
 export const PARTS_OF_SPEECH: { value: PartOfSpeech; label: string }[] = [
